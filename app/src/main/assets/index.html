@@ -131,8 +131,39 @@ function showDice(a,b){
   diceEl.classList.remove('rolling');void diceEl.offsetWidth;diceEl.classList.add('rolling');window.setTimeout(()=>diceEl.classList.remove('rolling'),750);
 }
 
-function drawLuckCard(p){
- const deck=[
+function bankrupt(p) {
+    if (!p.alive) return;
+
+    p.cash = 0;
+    p.alive = false;
+
+    const playerIndex = players.indexOf(p);
+
+    tiles.forEach(t => {
+        if (t.owner === playerIndex) {
+            t.owner = null;
+            t.level = 0;
+        }
+    });
+
+    log(p.name + ' أفلس وخرج من المنافسة');
+
+    const survivors = players.filter(x => x.alive);
+
+    if (survivors.length <= 1) {
+        gameOver = true;
+
+        if (survivors.length === 1) {
+            modal('انتهت اللعبة', 'الفائز هو ' + survivors[0].name + '!', [
+                ['حسناً', () => {}]
+            ]);
+        } else {
+            modal('انتهت اللعبة', 'لا يوجد فائز!', [
+                ['حسناً', () => {}]
+            ]);
+        }
+    }
+                                                                                                                                                                                                                                                                               }
   {title:'هدية من البنك',text:'مبروك! حصلت على 200 جنيه من البنك.',amount:200,icon:'🎁'},
   {title:'جائزة الحظ',text:'كسبت جائزة نقدية قدرها 150 جنيهاً.',amount:150,icon:'🏆'},
   {title:'فاتورة مفاجئة',text:'عليك دفع 100 جنيه للصيانة.',amount:-100,icon:'🧾'},
