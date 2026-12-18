@@ -14,9 +14,13 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       - name: Extract project ZIP
         run: |
+          set -e
+
           ZIP_FILE="BankAlHaz_Android_V2_6_Project.zip"
 
           if [ ! -f "$ZIP_FILE" ]; then
@@ -37,12 +41,19 @@ jobs:
           cp -R "$PROJECT_DIR"/. .
           rm -rf extracted
 
-          test -f app/src/main/AndroidManifest.xml
+          if [ ! -f "app/src/main/AndroidManifest.xml" ]; then
+            echo "AndroidManifest.xml not found"
+            find . -maxdepth 4 -type f | head -100
+            exit 1
+          fi
 
       - name: Commit extracted files
         run: |
+          set -e
+
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .
-          git commit -m "Extract Bank AlHaz Android project" || echo "No changes"
-          git push
+
+          git add -A
+          git commit -m "Extract Bank AlHaz Android project" || echo "No changes to commit"
+          git push origin HEAD:main
