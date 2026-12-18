@@ -38,12 +38,13 @@ jobs:
             exit 1
           fi
 
+          rm -rf "$PROJECT_DIR/.github"
+
           cp -R "$PROJECT_DIR"/. .
           rm -rf extracted
 
           if [ ! -f "app/src/main/AndroidManifest.xml" ]; then
             echo "AndroidManifest.xml not found"
-            find . -maxdepth 4 -type f | head -100
             exit 1
           fi
 
