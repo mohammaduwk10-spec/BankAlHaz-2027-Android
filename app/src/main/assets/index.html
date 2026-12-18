@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#10182b">
+<title>بنك الحظ V2.5 - تطوير الشوارع وأعلام الملكية</title>
+<style>
+:root{--navy:#061b50;--blue:#0755c9;--gold:#ffc629;--ink:#071326;--panel:#082b70;--line:#f8c83e}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;font-family:Tahoma,Arial,sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 10%,#164b9e,#04102e 72%)}
+body{padding:8px}header{display:none}footer{display:none}
+.orientation-action{position:absolute;top:6px;right:10px;z-index:10;display:flex;justify-content:center;align-items:center;gap:8px;padding:2px;color:#eaf2ff;font-size:10px}.orientation-action span{display:none}
+.orientation-action button{padding:7px 12px;font-size:12px;white-space:nowrap}
+main{width:100%;height:calc(100dvh - 12px);max-width:2000px;margin:auto;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(230px,.75fr);gap:8px;align-items:stretch;direction:ltr}
+.board-wrap{direction:rtl;min-width:0;display:grid;place-items:center;padding:0;perspective:1100px}
+.board{width:min(100%,calc((100dvh - 18px)*1.25));aspect-ratio:1.25;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;padding:6px;border-radius:20px;background:linear-gradient(145deg,#fff1b8,#b87920 35%,#ffe58b 60%,#744313);box-shadow:0 8px 0 #4e2a08,0 17px 35px #000b,inset 0 2px 5px #fff;transform:none}
+.center{grid-column:2/9;grid-row:2/8;border:4px solid #e9a91d;border-radius:16px;background:radial-gradient(ellipse at center,#0758d9 0%,#073b9b 48%,#031b55 100%);box-shadow:inset 0 0 40px #00143f,0 0 14px #00143f;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2%;overflow:hidden}
+.logo{font-weight:1000;font-size:clamp(25px,5.3vw,68px);color:#ffd02f;letter-spacing:-2px;text-shadow:0 4px 0 #8a4a00,0 7px 3px #000,0 0 18px #ffdc58}
+.center p{font-size:clamp(10px,1.8vw,22px);font-weight:bold;text-shadow:0 3px 3px #000;color:#fff;line-height:1.45;margin:4px}
+.dice{display:flex;gap:clamp(8px,2.2vw,26px);align-items:center;justify-content:center;margin:2px;min-height:25%}
+.die{width:clamp(36px,7vw,88px);aspect-ratio:1;border-radius:22%;background:linear-gradient(145deg,#fff,#cbd5e7);box-shadow:inset -7px -8px 12px #8291a9,inset 5px 5px 9px #fff,0 7px 0 #77849a,0 12px 17px #0009;display:grid;place-items:center;color:#101827;font-size:clamp(23px,5vw,58px);font-weight:bold;transform:rotate(-8deg)}
+.die:nth-child(2){background:linear-gradient(145deg,#fff2a8,#ffbf17);box-shadow:inset -7px -8px 12px #b67c0b,inset 5px 5px 9px #fff,0 7px 0 #9a6507,0 12px 17px #0009;transform:rotate(8deg)}
+.pips{width:72%;height:72%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;transform:rotate(8deg)}.pips i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 1px 2px #0007,0 1px 1px #fff8}.die:nth-child(2) .pips{transform:rotate(-8deg)}.dice.rolling .die{animation:diceRoll .68s cubic-bezier(.2,.8,.25,1)}.dice.rolling .die:nth-child(2){animation-delay:.06s}@keyframes diceRoll{0%{transform:translateY(0) rotate(0) scale(.8)}25%{transform:translateY(-15px) rotate(150deg) scale(1.12)}55%{transform:translateY(2px) rotate(300deg) scale(.96)}100%{transform:translateY(0) rotate(360deg) scale(1)}}
+#turnText{font-size:clamp(10px,1.7vw,20px);font-weight:bold;color:#ffe28a;margin-top:3px}
+.tile{min-width:0;min-height:0;border:2px solid #a66c18;border-radius:9px;box-shadow:inset 0 2px 3px #fff,0 3px 0 #75450c,0 4px 5px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#071326;padding:2px;position:relative;overflow:hidden;font-weight:900;line-height:1.12;background:linear-gradient(145deg,#fff9e7,#e7d7ac);font-size:clamp(10px,1.35vw,18px)}
+.tile .stripe{position:absolute;top:0;left:0;right:0;height:15%;background:var(--c)}
+.tile .nm{display:block;max-width:100%;overflow-wrap:anywhere;font-weight:1000;margin-top:5px;line-height:1.12;text-shadow:0 1px 0 #fff8}
+.tile .symbol{font-size:clamp(19px,2.9vw,36px);line-height:1;margin-top:2px;filter:drop-shadow(0 2px 1px #0004)}
+.tile .group-label{display:none}
+.tile .price{font-size:.72em;margin-top:2px;color:#17243b}
+.tile.property{background:linear-gradient(145deg,color-mix(in srgb,var(--c,#e6c16b),white 76%),var(--c,#e6c16b));border-color:color-mix(in srgb,var(--c,#d6a94a),#321600 38%)}
+.tile.special,.tile.corner{background:linear-gradient(145deg,#fffbe8,#e8d5a2)}
+.tile.corner{border-width:3px}
+ .tile .tokens{position:absolute;top:18%;bottom:2px;left:2px;right:2px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));justify-items:center;align-items:center;align-content:center;gap:1px;z-index:3;pointer-events:none}.tile .tokens.count-1{grid-template-columns:1fr;grid-template-rows:1fr}.token{width:clamp(17px,2vw,26px);height:clamp(21px,2.6vw,33px);display:block;filter:drop-shadow(0 2px 2px #000b);margin:0}.tile .tokens.count-1 .token{width:clamp(23px,2.7vw,34px);height:clamp(29px,3.4vw,43px)}.token svg{width:100%;height:100%;display:block}
+.tile .owner-mark{position:absolute;top:16%;right:2px;background:#fff9;border-radius:4px;padding:1px 2px;font-size:7px;z-index:2}.owner-flag{position:absolute;top:15%;left:3px;width:19px;height:25px;z-index:4;filter:drop-shadow(0 1px 2px #0008)}.owner-flag svg{width:100%;height:100%;display:block}.developments{position:absolute;left:2px;right:2px;bottom:2px;z-index:3;display:flex;justify-content:center;align-items:center;gap:1px;line-height:1;background:#fff9;border-radius:5px;padding:1px}.upgrade-shape{width:clamp(17px,2.3vw,29px);height:clamp(17px,2.3vw,29px);display:block;filter:drop-shadow(0 2px 2px #0008)}.tile .symbol.levelled{font-size:0;display:grid;place-items:center}.tile .symbol.levelled .upgrade-shape{width:clamp(24px,3vw,38px);height:clamp(24px,3vw,38px)}.tile .stage-tag{font-size:clamp(7px,.85vw,10px);font-weight:1000;color:#17243b;background:#fff9;border-radius:4px;padding:1px 3px;margin-top:1px}.tile .nm{padding-left:4px;padding-right:4px}
+.side{direction:rtl;min-width:0;display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:calc(100dvh - 16px)}
+.panel{background:linear-gradient(145deg,#073b91,#041d55);border:3px solid #0b64d5;border-radius:17px;box-shadow:inset 0 2px 5px #8ec7ff88,0 5px 0 #00133c,0 8px 14px #0008;padding:7px;min-width:0}
+.panel h2{font-size:clamp(13px,1.5vw,21px);text-align:center;color:#ffcf22;margin:0 0 5px;text-shadow:0 2px 3px #000}
+.player{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:7px;padding:4px 7px;border-bottom:1px solid #4c91ee;border-radius:8px;font-size:clamp(12px,1.25vw,17px);font-weight:bold;margin:1px 0}
+.player.active{outline:2px solid #ffd23d;background:#ffd23d22}.avatar{width:50px;height:38px;display:grid;place-items:center;background:transparent;border:0}.avatar svg{width:100%;height:100%;filter:drop-shadow(0 2px 2px #0009)}.pname{font-weight:bold;flex:1}.cash{color:#54f0b0;font-variant-numeric:tabular-nums}
+.status{font-size:clamp(11px,1.1vw,15px);line-height:1.5;color:#eaf2ff;min-height:42px;text-align:center}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}.actions button:first-child{grid-column:1/-1}
+button{font-family:inherit;font-weight:900;border:2px solid #003b9c;border-radius:12px;padding:10px 7px;font-size:clamp(11px,1.2vw,16px);color:white;background:linear-gradient(#3188ff,#0750c6);box-shadow:inset 0 2px 4px #fff8,0 4px 0 #00276b,0 6px 8px #0008;cursor:pointer}
+button:disabled{opacity:.45;filter:grayscale(.4);cursor:not-allowed}button.secondary{background:linear-gradient(#3188ff,#0750c6);color:#fff}
+#log{height:100px;overflow:auto;font-size:11px;line-height:1.55;color:#dceaff}.logline{border-bottom:1px solid #ffffff20;padding:2px 0}
+ .luck-card{width:min(310px,82vw);min-height:190px;margin:12px auto;padding:18px;border:4px solid #ffd34f;border-radius:18px;background:radial-gradient(circle at 50% 10%,#1c74e8,#061d5b 75%);box-shadow:inset 0 0 0 3px #ffffff35,0 12px 24px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#fff}.luck-card .card-icon{font-size:48px;filter:drop-shadow(0 4px 4px #0009)}.luck-card strong{font-size:21px;color:#ffda56}.luck-card span{font-size:17px;line-height:1.5}.tile.chance-tile{background:linear-gradient(145deg,#fff4b7,#f5bd3a);border-color:#a76a09;box-shadow:inset 0 2px 4px #fff,0 3px 0 #8b5005,0 0 9px #ffd44c88}.tile.chance-tile .symbol{font-size:clamp(22px,3.2vw,40px)}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.show{display:flex}.dialog{width:min(420px,100%);background:#082b70;border:2px solid #ffd166;border-radius:16px;padding:18px;text-align:center;box-shadow:0 15px 50px #000}.dialog h2{color:#ffd166}.dialog p{line-height:1.7;color:#e4edff}.dialog .btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(orientation:portrait){body{padding:5px}main{height:auto;grid-template-columns:1fr;grid-template-rows:auto auto;direction:rtl}.board{width:min(100%,calc(100vw - 18px));aspect-ratio:1.12;max-height:none;grid-template-rows:repeat(8,minmax(0,1fr))}.side{max-height:none;display:grid;grid-template-columns:1fr 1fr}.side .panel:first-child{grid-column:1/-1}.side .panel:last-child{grid-column:1/-1} .tile{font-size:clamp(7px,2vw,13px)}.tile .symbol{font-size:clamp(14px,3.5vw,26px)}.logo{font-size:clamp(25px,7vw,48px)}}
+@media(orientation:landscape) and (max-height:520px){body{padding:3px}.orientation-action{padding:2px;font-size:10px}main{height:calc(100dvh - 8px);grid-template-columns:minmax(0,1.5fr) minmax(210px,.75fr);gap:6px}.board{width:min(100%,calc((100dvh - 10px)*1.25));aspect-ratio:1.25;gap:2px;padding:4px}.side{max-height:calc(100dvh - 8px);gap:4px}.panel{padding:5px;border-radius:11px}.panel h2{font-size:12px;margin-bottom:3px}.player{padding:2px 4px;margin:1px 0;font-size:11px;grid-template-columns:42px 1fr auto}.avatar{width:40px;height:30px}.status{font-size:10px;min-height:28px}.actions{gap:4px;margin-top:4px}button{padding:6px;font-size:10px}#log{height:55px;font-size:9px}.tile{font-size:clamp(9px,1.55vh,14px)}.tile .symbol{font-size:clamp(17px,3vh,27px)}.token{width:clamp(18px,2.6vh,25px);height:clamp(23px,3.2vh,30px);margin:0 -8px}.tile .tokens.count-1 .token{width:clamp(24px,3.2vh,32px);height:clamp(30px,4vh,36px)}}
+
+@media(orientation:landscape){.orientation-hint{display:none}}
+@media(orientation:landscape){.side{overflow:hidden}.side>.panel:first-child{flex:0 0 auto}.side>.panel:nth-child(2){flex:0 0 auto}.side>.panel:nth-child(3){flex:1 1 auto;min-height:60px}}
+</style>
+</head>
+<body>
+<header><h1>🎲 بنك الحظ</h1><div class="sub">نسخة تجريبية — لاعب ضد 3 منافسين بالذكاء الاصطناعي</div></header>
+<div class="orientation-action" id="orientationAction">
+  <button type="button" id="landscapeBtn">⛶ تشغيل بالعرض وملء الشاشة</button>
+  <span id="orientationMsg">اضغط الزر ثم وافق على ملء الشاشة؛ قد يطلب المتصفح تدوير الهاتف.</span>
+</div>
+
+<main>
+<section class="board-wrap"><div class="board" id="board">
+<div class="center"><div class="logo">بنك الحظ</div><div style="width:72%;border-top:7px solid #ffd02f;border-radius:50%;transform:rotate(-3deg);margin:0 0 8px"></div><div class="dice" id="dice"><span class="die"><span class="pips"><i style="grid-area:2/2;background:#1d2a3d"></i></span></span><span class="die"><span class="pips"><i style="grid-area:2/2;background:#1d2a3d"></i></span></span></div><p>اشترِ الأراضي واجمع الإيجارات<br><span style="color:#ffd02f">لتحقيق الفوز</span></p><div id="turnText">دورك أنت</div></div>
+</div></section>
+<aside class="side">
+<div class="panel"><h2>اللاعبون</h2><div id="players"></div></div>
+<div class="panel"><h2>التحكم</h2><div class="status" id="status">القطع الملونة أسفل الخانات تمثل اللاعبين. ارمِ النرد لبدء اللعب.</div><div class="actions"><button id="roll">ارمِ النرد 🎲</button><button class="secondary" id="buy" disabled>شراء الشارع</button><button class="secondary" id="upgrade" disabled>تطوير الشارع</button><button class="secondary" id="end" disabled>إنهاء الدور</button></div></div>
+<div class="panel"><h2>سجل اللعب</h2><div id="log"></div></div>
+</aside>
+</main>
+<div class="orientation-hint"><div class="hint-card"><div class="rotate-icon">📱↻</div><h2>اقلب الهاتف بالعرض</h2><p>لعبة بنك الحظ مصممة للعمل في الوضع الأفقي حتى تظهر اللوحة وقائمة التحكم بوضوح.</p></div></div>
+<footer>لعبة تجريبية مستقلة تعمل دون إنترنت بعد فتحها لأول مرة.</footer>
+<div class="modal" id="modal"><div class="dialog"><h2 id="mtitle"></h2><div id="mbody"></div><div class="btns" id="mbtns"></div></div></div>
+<script>
+const colors=['#f12d35','#168bff','#19c95a','#b13bdf'];
+const names=['أنت','كريم','ليلى','مازن'];
+const raw=[
+['ابدأ',0,'start'],['شارع النخيل',80,'prop','#e76f51'],['صندوق الحظ',0,'chance'],['شارع الورد',100,'prop','#e76f51'],['ضريبة',100,'tax'],['محطة القطار',160,'prop','#596b91'],['شارع النيل',120,'prop','#e9c46a'],['فرصة ذهبية',0,'chance'],['شارع الأهرام',140,'prop','#e9c46a'],['السجن',0,'jail'],
+['شارع القمر',160,'prop','#55a8a4'],['صندوق الحظ',0,'chance'],['شارع البحر',180,'prop','#55a8a4'],['شركة الكهرباء',200,'prop','#596b91'],['شارع السلام',200,'prop','#55a8a4'],['استراحة',0,'rest'],['شارع الحرية',220,'prop','#8b78c9'],['ضريبة',120,'tax'],['شارع الجامعة',240,'prop','#8b78c9'],['زيارة السجن',0,'visit'],
+['شارع الذهب',260,'prop','#d58ab2'],['فرصة ذهبية',0,'chance'],['شارع الأمل',280,'prop','#d58ab2'],['محطة الميناء',180,'prop','#596b91'],['شارع الملك',300,'prop','#d58ab2'],['مكافأة',0,'bonus'],['شارع القصر',320,'prop','#4b9d75'],['صندوق الحظ',0,'chance'],['شارع الفيروز',350,'prop','#4b9d75'],['اذهب للسجن',0,'goto']
+];
+const board=document.getElementById('board'),playersEl=document.getElementById('players'),statusEl=document.getElementById('status'),logEl=document.getElementById('log'),rollBtn=document.getElementById('roll'),buyBtn=document.getElementById('buy'),upgradeBtn=document.getElementById('upgrade'),endBtn=document.getElementById('end'),diceEl=document.getElementById('dice');
+const groupNames={0:'',1:'مجموعة النخيل',2:'',3:'مجموعة النخيل',4:'',5:'محطات',6:'مجموعة الصحراء',8:'مجموعة الصحراء',10:'مجموعة البحر',12:'مجموعة البحر',13:'مرافق',14:'مجموعة البحر',16:'مجموعة المدينة',18:'مجموعة المدينة',20:'مجموعة الورد',22:'مجموعة الورد',23:'محطات',24:'مجموعة الورد',26:'مجموعة القصور',28:'مجموعة القصور'};
+const symbols={start:'🏁',chance:'🎴',tax:'💰',jail:'🚔',visit:'👮',rest:'🌴',bonus:'🏆',goto:'🚨'};
+const groupPalette={'مجموعة النخيل':'#2196f3','مجموعة الصحراء':'#ffbf24','مجموعة البحر':'#14c7c0','مجموعة المدينة':'#9b59e8','مجموعة الورد':'#ec4fa5','مجموعة القصور':'#55c943'};
+const tiles=raw.map((x,i)=>({id:i,name:x[0],price:x[1],type:x[2],color:groupPalette[groupNames[i]]||x[3]||'#9aa6b8',owner:null,level:0,group:groupNames[i]||''}));
+const players=names.map((n,i)=>({name:n,color:colors[i],cash:1500,pos:0,jailed:0,alive:true}));
+const MAX_UPGRADE_LEVEL=6;
+const upgradeStages=[null,{name:'مثلث',shape:'triangle'},{name:'دائرة',shape:'circle'},{name:'مربع',shape:'square'},{name:'مسدس',shape:'hexagon'},{name:'نجمة',shape:'star'},{name:'معيّن',shape:'diamond'}];
+let current=0, rolled=false, landed=null, gameOver=false;
+const coords=[];for(let c=0;c<9;c++)coords.push([0,c]);for(let r=1;r<8;r++)coords.push([r,8]);for(let c=7;c>=0;c--)coords.push([7,c]);for(let r=6;r>=1;r--)coords.push([r,0]);
+function carSvg(color){return '<svg viewBox="0 0 48 64" role="img" aria-label="سيارة اللاعب" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g'+color.replace('#','')+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".55"/><stop offset=".38" stop-color="'+color+'"/><stop offset="1" stop-color="#171b29" stop-opacity=".45"/></linearGradient></defs><path d="M12 8 Q14 2 20 2 H28 Q34 2 36 8 L42 19 Q45 23 45 30 V52 Q45 60 38 62 H10 Q3 60 3 52 V30 Q3 23 6 19 Z" fill="url(#g'+color.replace('#','')+')" stroke="#101827" stroke-width="2"/><path d="M14 10 Q16 6 21 6 H27 Q32 6 34 10 L38 22 H10 Z" fill="#172b43" stroke="#d9efff" stroke-width="1.5"/><path d="M10 27 Q24 23 38 27 L36 43 Q24 47 12 43 Z" fill="#273d58" stroke="#d9efff" stroke-width="1.2"/><path d="M8 14 L4 20 V29 H8 M40 14 L44 20 V29 H40" fill="#171b29"/><path d="M9 52 H39" stroke="#fff" stroke-width="2"/><path d="M8 8 L12 4 M40 8 L36 4" stroke="#fff6b0" stroke-width="3" stroke-linecap="round"/></svg>'}
+function tileNode(t){let d=document.createElement('div');d.className='tile '+(t.type==='prop'?'property':'special')+(t.type==='chance'?' chance-tile':'')+([0,9,15,19,25,29].includes(t.id)?' corner':'');d.style.gridRow=coords[t.id][0]+1;d.style.gridColumn=coords[t.id][1]+1;if(t.type==='prop'){d.style.setProperty('--c',t.color);d.style.setProperty('--light','#fff9e7');}let stripe=t.type==='prop'?'<div class="stripe" style="background:'+t.color+'"></div>':'';let sym=t.type==='prop'?'🏠':(symbols[t.type]||'🎲');let sub=t.type==='chance'?'<div class="price">اسحب كارتاً</div>':'';d.innerHTML=stripe+'<div class="symbol">'+sym+'</div><div class="nm">'+t.name+'</div>' +(t.price?'<div class="price">'+t.price+' جنيه</div>':sub);d.id='tile'+t.id;return d}
+tiles.forEach(t=>board.appendChild(tileNode(t)));
+function log(s){let x=document.createElement('div');x.className='logline';x.textContent=s;logEl.prepend(x)}
+function render(){playersEl.innerHTML='';players.forEach((p,i)=>{let d=document.createElement('div');d.className='player'+(i===current?' active':'');d.innerHTML='<div class="avatar">'+carSvg(p.color)+'</div><div class="pname">'+p.name+(p.jailed?' 🔒':'')+'</div><div class="cash">'+p.cash+' ج</div>';playersEl.appendChild(d)});
+tiles.forEach(t=>{let n=document.getElementById('tile'+t.id);['tokens','owner-mark','owner-flag','developments','stage-tag'].forEach(cls=>{let old=n.querySelector('.'+cls);if(old)old.remove()});let symbol=n.querySelector('.symbol');if(symbol){symbol.classList.toggle('levelled',t.owner!==null&&t.level>0);symbol.innerHTML=t.owner!==null&&t.level>0?upgradeShapeSvg(t.level,players[t.owner].color):(t.type==='prop'?'🏠':(symbols[t.type]||'🎲'));}let ts=document.createElement('div');ts.className='tokens';players.forEach((p,pi)=>{if(p.pos===t.id&&p.alive){let dot=document.createElement('span');dot.className='token';dot.innerHTML=carSvg(p.color);dot.title=p.name;dot.setAttribute('aria-label','سيارة '+p.name);ts.appendChild(dot)}});ts.classList.add('count-'+ts.children.length);n.appendChild(ts);n.style.outline=t.owner!==null?'2px solid '+players[t.owner].color:'';if(t.owner!==null){let owner=players[t.owner];let flag=document.createElement('span');flag.className='owner-flag';flag.title='علم '+owner.name;flag.innerHTML=flagSvg(owner.color);n.appendChild(flag);let om=document.createElement('span');om.className='owner-mark';om.textContent=owner.name;n.appendChild(om);if(t.level>0){let dev=document.createElement('span');dev.className='developments';dev.textContent='مستوى '+t.level;dev.title='المستوى '+t.level+': '+upgradeStages[t.level].name+' • الإيجار '+rent(t)+' جنيه';n.appendChild(dev);}}});
+document.getElementById('turnText').textContent='الدور: '+players[current].name;rollBtn.disabled=rolled||gameOver||current!==0;rollBtn.textContent=current!==0?'انتظر دورك':(rolled?'تم رمي النرد ✓':'ارمِ النرد 🎲');buyBtn.disabled=!rolled||current!==0||!landed||landed.type!=='prop'||landed.owner!==null||players[0].cash<landed.price;upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==='prop'&&t.owner===0&&t.level<MAX_UPGRADE_LEVEL&&players[0].cash>=upgradeCost(t));upgradeBtn.textContent='تطوير شارع مملوك ⬆';endBtn.disabled=!rolled||current!==0||gameOver;endBtn.textContent=rolled&&landed&&landed.type==='prop'&&landed.owner===null?'تخطي الشراء / إنهاء الدور':'إنهاء الدور'}
+function modal(title,body,buttons){document.getElementById('mtitle').textContent=title;document.getElementById('mbody').textContent=body;let b=document.getElementById('mbtns');b.innerHTML='';buttons.forEach(([txt,fn,cls])=>{let x=document.createElement('button');x.textContent=txt;if(cls)x.className=cls;x.onclick=()=>{document.getElementById('modal').classList.remove('show');fn()};b.appendChild(x)});document.getElementById('modal').classList.add('show')}
+function setStatus(s){statusEl.textContent=s}
+function rent(t){const multipliers=[1,1.8,2.7,3.9,5.4,7.2,9.5];const base=Math.max(20,t.price*.12);return Math.round(base*multipliers[Math.min(t.level,MAX_UPGRADE_LEVEL)])}
+function upgradeCost(t){return Math.ceil(t.price*(.5+.22*t.level))}
+function upgradeShapeSvg(level,color){
+ const shapes={
+  1:'<polygon points="24,4 44,40 4,40"/>',
+  2:'<circle cx="24" cy="24" r="19"/>',
+  3:'<rect x="6" y="6" width="36" height="36" rx="3"/>',
+  4:'<polygon points="24,3 42,13.5 42,34.5 24,45 6,34.5 6,13.5"/>',
+  5:'<polygon points="24,2 29.5,17 45,17.5 33,27 37.5,43 24,33.5 10.5,43 15,27 3,17.5 18.5,17"/>',
+  6:'<polygon points="24,2 44,24 24,46 4,24"/>'
+ };
+ const stage=upgradeStages[level]||upgradeStages[MAX_UPGRADE_LEVEL];
+ return '<svg class="upgrade-shape" viewBox="0 0 48 48" role="img" aria-label="'+stage.name+'" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shape'+level+color.replace('#','')+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff6b8"/><stop offset=".45" stop-color="'+color+'"/><stop offset="1" stop-color="#7b3d08"/></linearGradient></defs>'+shapes[level] .replace('/>', ' fill="url(#shape'+level+color.replace('#','')+')" stroke="#fff1b0" stroke-width="2.5" stroke-linejoin="round"/>')+'</svg>';
+}
+function flagSvg(color){return '<svg viewBox="0 0 32 42" xmlns="http://www.w3.org/2000/svg"><path d="M6 3V39" stroke="#f7d36b" stroke-width="3" stroke-linecap="round"/><path d="M8 5 Q17 1 28 6 L24 15 Q16 12 8 17 Z" fill="'+color+'" stroke="#fff1b5" stroke-width="1.4"/><path d="M8 5 Q17 1 28 6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><path d="M2 40H11" stroke="#f7d36b" stroke-width="3" stroke-linecap="round"/></svg>'}
+function move(p,steps){let old=p.pos;p.pos=(p.pos+steps)%30;if(p.pos<old){p.cash+=200;log(p.name+' مرّ على البداية وحصل على 200 جنيه')}}
+function bankrupt(p){p.alive=false;tiles.forEach(t=>{if(t.owner===players.indexOf(p)){t.owner=null;t.level=0}});log(p.name+' أفلس وخرج من المنافسة');if(players.filter(x=>x.alive).length===1){gameOver=true;let w=players.find(x=>x.alive);modal('انتهت اللعبة','الفائز هو '+w.name+'!',[['حسناً',()=>{}]])}}
+async function animateMove(p,steps){
+  for(let k=0;k<steps;k++){
+    p.pos=(p.pos+1)%30;
+    if(p.pos===0){p.cash+=200;log(p.name+' مرّ على البداية وحصل على 200 جنيه');}
+    render();
+    let tile=document.getElementById('tile'+p.pos);
+    if(tile){tile.animate([{transform:'scale(1)'},{transform:'scale(1.16)',offset:.5},{transform:'scale(1)'}],{duration:210});}
+    await new Promise(r=>setTimeout(r,240));
+  }
+}
+function dieFace(n){const patterns={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};return '<span class="die" aria-label="نتيجة النرد '+n+'"><span class="pips">'+Array.from({length:9},(_,i)=>'<i style="grid-area:'+ (Math.floor(i/3)+1)+'/'+(i%3+1)+';'+(patterns[n].includes(i)?'background:#1d2a3d;':'background:transparent;')+'"></i>').join('')+'</span></span>'}
+function showDice(a,b){
+  diceEl.innerHTML=dieFace(a)+dieFace(b);
+  diceEl.classList.remove('rolling');void diceEl.offsetWidth;diceEl.classList.add('rolling');window.setTimeout(()=>diceEl.classList.remove('rolling'),750);
+}
+
+function drawLuckCard(p){
+ const deck=[
+  {title:'هدية من البنك',text:'مبروك! حصلت على 200 جنيه من البنك.',amount:200,icon:'🎁'},
+  {title:'جائزة الحظ',text:'كسبت جائزة نقدية قدرها 150 جنيهاً.',amount:150,icon:'🏆'},
+  {title:'فاتورة مفاجئة',text:'عليك دفع 100 جنيه للصيانة.',amount:-100,icon:'🧾'},
+  {title:'إصلاحات السيارة',text:'ادفع 80 جنيهاً مقابل الإصلاحات.',amount:-80,icon:'🚗'},
+  {title:'مكافأة التقدم',text:'تحرك 3 خانات إضافية إلى الأمام!',move:3,icon:'🎲'},
+  {title:'ضريبة مفاجئة',text:'ادفع 120 جنيهاً للبنك.',amount:-120,icon:'💰'},
+  {title:'حظ سعيد',text:'تحصل على 250 جنيهاً من البنك.',amount:250,icon:'🍀'}
+ ];
+ const card=deck[Math.floor(Math.random()*deck.length)];
+ if(card.amount){p.cash+=card.amount;log(p.name+' سحب كارت '+card.title+' ('+(card.amount>0?'+':'')+card.amount+' جنيه)');}
+ if(card.move){log(p.name+' سحب كارت حركة إضافية: '+card.move+' خانات');}
+ setStatus('سحبت كارت الحظ: '+card.title);
+ render();
+ if(players.indexOf(p)!==0){if(card.move){p.pos=(p.pos+card.move)%30;log(p.name+' تحرك '+card.move+' خانات إضافية بسبب كارت الحظ');}render();return;}
+ const body='<div class="luck-card"><div class="card-icon">'+card.icon+'</div><strong>'+card.title+'</strong><span>'+card.text+'</span><small>بطاقة الحظ • بنك الحظ</small></div>';
+ document.getElementById('mtitle').textContent='🎴 كارت الحظ';
+ document.getElementById('mbody').innerHTML=body;
+ const buttons=document.getElementById('mbtns');buttons.innerHTML='';
+ const ok=document.createElement('button');ok.textContent='استمرار';ok.onclick=async()=>{document.getElementById('modal').classList.remove('show');if(card.move){await animateMove(p,card.move);resolve(p);}render();};buttons.appendChild(ok);
+ document.getElementById('modal').classList.add('show');
+}
+
+function resolve(p){let t=tiles[p.pos];landed=t;log(p.name+' وصل إلى '+t.name);
+if(t.type==='prop'){if(t.owner===null){setStatus(t.name+' متاحة للشراء بسعر '+t.price+' جنيه. اشترِ الشارع أو اضغط تخطي الشراء / إنهاء الدور.');}
+else if(t.owner!==players.indexOf(p)){let amount=rent(t);p.cash-=amount;players[t.owner].cash+=amount;log(p.name+' دفع إيجاراً '+amount+' جنيه إلى '+players[t.owner].name);setStatus('دفعت '+amount+' جنيه إيجاراً.');if(p.cash<0)bankrupt(p)}else setStatus('هذا شارعك! المستوى '+t.level+'/'+MAX_UPGRADE_LEVEL+' ('+(upgradeStages[t.level]?.name||'بدون تطوير')+'). الإيجار الحالي '+rent(t)+' جنيه. تكلفة التطوير التالية '+(t.level<MAX_UPGRADE_LEVEL?upgradeCost(t)+' جنيه':'وصلت لأقصى تطوير')+'.')}
+else if(t.type==='start'){p.cash+=200;setStatus('وصلت إلى البداية: مكافأة 200 جنيه.')}
+else if(t.type==='tax'){p.cash-=t.price;setStatus('دفعت ضريبة '+t.price+' جنيه.');if(p.cash<0)bankrupt(p)}
+else if(t.type==='bonus'){p.cash+=150;setStatus('مكافأة! حصلت على 150 جنيه.')}
+else if(t.type==='chance'){drawLuckCard(p)}
+else if(t.type==='goto'){p.pos=9;p.jailed=1;setStatus('ذهبت إلى السجن! ستفوت دوراً واحداً.')}
+else if(t.type==='jail')setStatus('مجرد زيارة للسجن.');else setStatus('استراحة هادئة.');render()}
+async function roll(){if(rolled||gameOver)return;let p=players[current];if(p.jailed){p.jailed=0;rolled=true;setStatus(p.name+' خرج من السجن بعد تفويت دور.');render();return}
+rolled=true;rollBtn.disabled=true;let a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6),sum=a+b;showDice(a,b);log(p.name+' رمى النرد: '+a+' + '+b+' = '+sum);await animateMove(p,sum);resolve(p);render()}
+function buy(){let p=players[0],t=landed;if(!rolled||current!==0||!t||t.type!=='prop'||t.owner!==null||p.cash<t.price)return;p.cash-=t.price;t.owner=0;t.level=0;log('اشتريت '+t.name+' مقابل '+t.price+' جنيه. وُضع علمك على الشارع.');setStatus('مبروك! أصبح '+t.name+' ملكك. يمكنك تطويره لزيادة الإيجار.');render()}
+function upgradeTile(t){let p=players[0];if(!rolled||current!==0||!t||t.type!=='prop'||t.owner!==0||t.level>=MAX_UPGRADE_LEVEL)return;let cost=upgradeCost(t);if(p.cash<cost){setStatus('رصيدك لا يكفي للتطوير. تكلفة التطوير '+cost+' جنيه.');return}let before=rent(t);p.cash-=cost;t.level++;let after=rent(t);log('طورت '+t.name+' إلى المستوى '+t.level+' مقابل '+cost+' جنيه. الإيجار ارتفع من '+before+' إلى '+after+' جنيه.');setStatus('تم تطوير '+t.name+' إلى المستوى '+t.level+' ('+upgradeStages[t.level].name+')! الإيجار الجديد '+after+' جنيه عند كل زيارة.');render()}
+function upgrade(){if(!rolled||current!==0)return;let owned=tiles.filter(t=>t.type==='prop'&&t.owner===0&&t.level<MAX_UPGRADE_LEVEL&&players[0].cash>=upgradeCost(t));if(!owned.length){setStatus('لا يوجد شارع تملكه ويمكنك تطويره برصيدك الحالي.');return}let choices=owned.map(t=>[t.name+' • مستوى '+t.level+'/'+MAX_UPGRADE_LEVEL+' • التالي: '+(upgradeStages[t.level+1]?.name||'مكتمل')+' • التكلفة '+upgradeCost(t)+' ج • الإيجار '+rent(t)+' ج',()=>upgradeTile(t)]);choices.push(['إلغاء',()=>{}]);modal('اختر الشارع للتطوير','كل تطوير يغيّر شكل علامة الشارع: مثلث، ثم دائرة، ثم مربع، ثم مسدس، ثم نجمة، ثم معيّن. الإيجار يرتفع مع كل مستوى، حتى 6 مستويات.',choices)}
+function next(){if(gameOver)return;current=(current+1)%4;rolled=false;landed=null;setStatus('دور '+players[current].name);render();if(current!==0)setTimeout(aiTurn,750)}
+function aiTurn(){if(gameOver)return;let p=players[current];if(!p.alive){next();return}rollAI(p)}
+async function rollAI(p){if(p.jailed){p.jailed=0;log(p.name+' خرج من السجن');rolled=true;setTimeout(next,700);return}rolled=true;let a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);showDice(a,b);log(p.name+' رمى النرد وتحرك '+(a+b)+' خطوات');await animateMove(p,a+b);resolve(p);let t=tiles[p.pos];if(t.type==='prop'&&t.owner===null&&p.cash>t.price+100){p.cash-=t.price;t.owner=current;t.level=0;log(p.name+' اشترى '+t.name+' ووضع علمه عليه')}else if(t.type==='prop'&&t.owner===current&&t.level<MAX_UPGRADE_LEVEL&&p.cash>upgradeCost(t)+180){let cost=upgradeCost(t);p.cash-=cost;t.level++;log(p.name+' طوّر '+t.name+' إلى المستوى '+t.level+' ('+upgradeStages[t.level].name+') وارتفع الإيجار إلى '+rent(t)+' جنيه')}render();setTimeout(next,1100)}
+rollBtn.onclick=roll;buyBtn.onclick=buy;upgradeBtn.onclick=upgrade;endBtn.onclick=next;
+
+render();log('أهلاً بك في بنك الحظ! سيارتك الحمراء هي اللاعب الأول.');setStatus('ابدأ برمي النرد. اشترِ الشوارع، ضع علمك عليها، ثم طوّرها حتى 3 مستويات لزيادة الإيجار.');
+</script>
+<script>
+(function(){
+  const btn=document.getElementById('landscapeBtn');
+  const msg=document.getElementById('orientationMsg');
+  if(!btn) return;
+  btn.addEventListener('click',async function(){
+    try{
+      const root=document.documentElement;
+      if(!document.fullscreenElement && root.requestFullscreen){
+        await root.requestFullscreen();
+      }
+      if(screen.orientation && screen.orientation.lock){
+        await screen.orientation.lock('landscape');
+        if(msg) msg.textContent='تم تفعيل العرض الأفقي.';
+      }else{
+        if(msg) msg.textContent='لف الهاتف بالعرض وفعّل التدوير التلقائي من إعدادات الهاتف.';
+      }
+    }catch(err){
+      if(msg) msg.textContent='المتصفح لم يسمح بقفل الاتجاه. فعّل التدوير التلقائي ولف الهاتف بالعرض.';
+    }
+  });
+})();
+</script>
+</body></html>
