@@ -1,3 +1,4 @@
+
 package com.bankalhaz.game
 
 import android.app.Activity
@@ -43,9 +44,12 @@ class MainActivity : Activity() {
             loadsImagesAutomatically = true
             javaScriptCanOpenWindowsAutomatically = false
             setSupportMultipleWindows(false)
-            builtInZoomControls = false
+
+            // تفعيل الزووم بإصبعين
+            builtInZoomControls = true
             displayZoomControls = false
-            setSupportZoom(false)
+            setSupportZoom(true)
+
             allowFileAccess = true
             allowContentAccess = false
             cacheMode = WebSettings.LOAD_DEFAULT
@@ -89,4 +93,3 @@ class MainActivity : Activity() {
         }
     }
 }
-
