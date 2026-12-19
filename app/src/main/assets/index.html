@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,25 +8,113 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:8px;background:radial-gradient(#164b9e,#04102e);color:white;font-family:Tahoma,Arial}
-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr);gap:10px;max-width:1500px;margin:auto;min-height:96vh}
-.board-wrap{display:grid;place-items:center;min-width:0}
-.board{width:min(100%,calc(96vh * 1.125));aspect-ratio:1.125;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;padding:5px;background:linear-gradient(135deg,#fff0a5,#9a5c12);border:3px solid #ffcf45;border-radius:15px;touch-action:pan-x pan-y pinch-zoom}
-.center{grid-column:2/9;grid-row:2/8;background:radial-gradient(#0758d9,#031b55);border:3px solid #ffc629;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+
+main{
+display:grid;
+grid-template-columns:minmax(220px,.7fr) minmax(0,1.5fr);
+gap:10px;
+max-width:1500px;
+margin:auto;
+min-height:96vh
+}
+
+.board-wrap{
+grid-column:2;
+grid-row:1;
+display:grid;
+place-items:center;
+min-width:0;
+width:100%
+}
+
+.board{
+width:100%;
+max-width:none;
+aspect-ratio:1.125;
+display:grid;
+grid-template-columns:repeat(9,minmax(0,1fr));
+grid-template-rows:repeat(8,minmax(0,1fr));
+gap:3px;
+padding:5px;
+background:linear-gradient(145deg,#173d46,#09252e);
+border:3px solid #48d6c5;
+border-radius:15px;
+touch-action:pan-x pan-y pinch-zoom
+}
+
+.center{
+grid-column:2/9;
+grid-row:2/8;
+background:radial-gradient(#0758d9,#031b55);
+border:3px solid #ffc629;
+border-radius:12px;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+overflow:hidden
+}
+
 .logo{font-size:clamp(25px,5vw,65px);font-weight:bold;color:#ffd02f;text-shadow:0 4px 3px #000}
 .center p{font-weight:bold;font-size:clamp(10px,1.5vw,18px)}
 .dice{font-size:clamp(30px,5vw,60px);margin:8px}
-.tile{position:relative;min-width:0;min-height:0;border:2px solid #a66c18;border-radius:7px;background:linear-gradient(145deg,#fff9e7,#e7d7ac);color:#071326;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px;font-size:clamp(8px,1.15vw,15px);font-weight:bold;overflow:hidden}
-.tile.property{background:linear-gradient(145deg,color-mix(in srgb,var(--c),white 62%),var(--c));border-color:color-mix(in srgb,var(--c),#111 28%)}
+
+.tile{
+position:relative;
+min-width:0;
+min-height:0;
+border:2px solid #a66c18;
+border-radius:7px;
+background:linear-gradient(145deg,#fff9e7,#e7d7ac);
+color:#071326;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:2px;
+font-size:clamp(8px,1.15vw,15px);
+font-weight:bold;
+overflow:hidden
+}
+
+.tile.property{
+background:linear-gradient(145deg,color-mix(in srgb,var(--c),white 62%),var(--c));
+border-color:color-mix(in srgb,var(--c),#111 28%)
+}
+
 .stripe{position:absolute;top:0;left:0;right:0;height:13%;background:var(--c)}
 .nm{margin-top:5px;overflow-wrap:anywhere;z-index:1}
 .symbol{font-size:clamp(15px,2.5vw,30px);line-height:1.1;z-index:1}
 .price{font-size:.75em;z-index:1}
-.tokens{position:absolute;inset:20% 1px 1px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;z-index:3;pointer-events:none}
+
+.tokens{
+position:absolute;
+inset:20% 1px 1px;
+display:flex;
+flex-wrap:wrap;
+align-items:center;
+justify-content:center;
+gap:1px;
+z-index:3;
+pointer-events:none
+}
+
 .token{font-size:clamp(12px,2vw,23px);filter:drop-shadow(0 2px 2px #000)}
 .owner-mark{position:absolute;top:15%;right:2px;font-size:7px;background:#fff9;padding:1px 3px;border-radius:3px;z-index:4}
 .owner-flag{position:absolute;top:14%;left:2px;font-size:14px;z-index:4}
 .developments{position:absolute;bottom:1px;left:1px;right:1px;background:#fffa;border-radius:3px;font-size:8px;z-index:4;color:#111}
-.side{display:flex;flex-direction:column;gap:8px;min-width:0}
+
+.side{
+grid-column:1;
+grid-row:1;
+display:flex;
+flex-direction:column;
+gap:8px;
+min-width:0
+}
+
 .panel{background:linear-gradient(145deg,#073b91,#041d55);border:2px solid #0b64d5;border-radius:13px;padding:8px;box-shadow:0 4px 0 #00133c}
 h2{font-size:16px;text-align:center;color:#ffcf22;margin:2px 0 7px}
 .player{display:grid;grid-template-columns:28px 1fr auto;gap:5px;align-items:center;padding:6px 3px;border-bottom:1px solid #ffffff33;font-size:12px;font-weight:bold}
@@ -45,17 +134,41 @@ button:disabled{opacity:.4}
 .dialog p{line-height:1.7;white-space:pre-line}
 .btns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap}
 .btns button{max-width:100%}
+
 @media(orientation:portrait){
-main{grid-template-columns:1fr;min-height:auto}
-.board{width:min(100%,95vw);aspect-ratio:1.125}
-.tile{font-size:clamp(7px,1.9vw,12px)}
-.side{display:grid;grid-template-columns:1fr 1fr}
-.side .panel:first-child,.side .panel:last-child{grid-column:1/-1}
+main{
+display:flex;
+flex-direction:column;
+min-height:auto;
+gap:10px
 }
+.side{
+order:1;
+display:grid;
+grid-template-columns:1fr 1fr;
+width:100%
+}
+.side .panel:first-child,.side .panel:last-child{grid-column:1/-1}
+.board-wrap{
+order:2;
+width:100%
+}
+.board{
+width:100%;
+max-width:none;
+aspect-ratio:1.125
+}
+.tile{font-size:clamp(7px,1.9vw,12px)}
+}
+
 @media(orientation:landscape) and (max-height:520px){
 body{padding:3px}
-main{min-height:calc(100vh - 6px);grid-template-columns:minmax(0,1.5fr) minmax(200px,.7fr);gap:5px}
-.board{width:min(100%,calc(96vh * 1.125));aspect-ratio:1.125}
+main{
+min-height:calc(100vh - 6px);
+grid-template-columns:minmax(200px,.7fr) minmax(0,1.5fr);
+gap:5px
+}
+.board{width:100%;aspect-ratio:1.125}
 .panel{padding:4px}
 .player{padding:3px;font-size:10px}
 button{padding:6px;font-size:10px}
@@ -75,6 +188,7 @@ button{padding:6px;font-size:10px}
 </div>
 </div>
 </section>
+
 <aside class="side">
 <div class="panel">
 <h2>اللاعبون</h2>
@@ -222,7 +336,8 @@ el.innerHTML=(t.type==="prop"?'<div class="stripe"></div>':"")+
 board.appendChild(el);
 }
 tiles.forEach(makeTile);
-  function render(){
+
+function render(){
 playersEl.innerHTML="";
 players.forEach((p,i)=>{
 const row=document.createElement("div");
@@ -284,6 +399,10 @@ buyBtn.disabled=!rolled||current!==0||!landed||landed.type!=="prop"||landed.owne
 upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==="prop"&&t.owner===0&&t.level<MAX_LEVEL&&players[0].cash>=upgradeCost(t))||busy;
 endBtn.disabled=!rolled||current!==0||gameOver||busy;
 }
+</script>
+
+<script>
+"use strict";
 
 // تحريك اللاعب ومنح مكافأة البداية لأول 30 دورة فقط
 async function animateMove(p,steps){
