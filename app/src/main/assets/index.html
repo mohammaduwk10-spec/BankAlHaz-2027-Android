@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -58,14 +57,74 @@ overflow:hidden
 
 .logo{font-size:clamp(25px,5vw,65px);font-weight:bold;color:#ffd02f;text-shadow:0 4px 3px #000}
 .center p{font-weight:bold;font-size:clamp(10px,1.5vw,18px)}
-.dice{font-size:clamp(30px,5vw,60px);margin:8px}
-.dice.rolling{animation:diceRoll .12s ease-in-out infinite}
-@keyframes diceRoll{
-0%{transform:rotate(0deg) scale(1)}
-25%{transform:rotate(15deg) scale(1.2)}
-50%{transform:rotate(-15deg) scale(.9)}
-75%{transform:rotate(10deg) scale(1.15)}
-100%{transform:rotate(0deg) scale(1)}
+
+/* مكعبات النرد ثلاثية الأبعاد */
+.dice{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:clamp(12px,3vw,25px);
+margin:18px 8px;
+perspective:700px;
+min-height:65px
+}
+
+.die{
+position:relative;
+width:clamp(38px,7vw,58px);
+height:clamp(38px,7vw,58px);
+transform-style:preserve-3d;
+transform:rotateX(0deg) rotateY(0deg);
+}
+
+.face{
+position:absolute;
+inset:0;
+display:grid;
+grid-template-columns:repeat(3,1fr);
+grid-template-rows:repeat(3,1fr);
+gap:2px;
+padding:5px;
+background:linear-gradient(145deg,#fff,#d9d9d9);
+border:2px solid #777;
+border-radius:9px;
+backface-visibility:hidden;
+-webkit-backface-visibility:hidden;
+box-shadow:inset 0 0 7px #777;
+}
+
+.face span{
+width:8px;
+height:8px;
+border-radius:50%;
+align-self:center;
+justify-self:center
+}
+
+.face .pip{background:#171717}
+.face .empty{background:transparent}
+
+.face.front{transform:translateZ(29px)}
+.face.back{transform:rotateY(180deg) translateZ(29px)}
+.face.right{transform:rotateY(90deg) translateZ(29px)}
+.face.left{transform:rotateY(-90deg) translateZ(29px)}
+.face.top{transform:rotateX(90deg) translateZ(29px)}
+.face.bottom{transform:rotateX(-90deg) translateZ(29px)}
+
+.die.rolling{
+animation:realDiceRoll 1.25s cubic-bezier(.25,.7,.25,1) forwards
+}
+
+.die:nth-child(2).rolling{
+animation-delay:.08s
+}
+
+@keyframes realDiceRoll{
+0%{transform:rotateX(0deg) rotateY(0deg) rotateZ(0deg)}
+20%{transform:rotateX(190deg) rotateY(130deg) rotateZ(80deg)}
+45%{transform:rotateX(390deg) rotateY(310deg) rotateZ(170deg)}
+70%{transform:rotateX(610deg) rotateY(490deg) rotateZ(250deg)}
+100%{transform:rotateX(900deg) rotateY(720deg) rotateZ(360deg)}
 }
 
 .tile{
@@ -95,6 +154,7 @@ border-color:color-mix(in srgb,var(--c),#111 28%)
 .stripe{position:absolute;top:0;left:0;right:0;height:13%;background:var(--c)}
 .nm{margin-top:5px;overflow-wrap:anywhere;z-index:1}
 .symbol{font-size:clamp(15px,2.5vw,30px);line-height:1.1;z-index:1}
+
 .price{font-size:.75em;z-index:1}
 
 .tokens{
@@ -198,7 +258,10 @@ margin-inline:auto;
 <div class="board" id="board">
 <div class="center">
 <div class="logo">بنك الحظ 2027</div>
-<div class="dice" id="dice">🎲 🎲</div>
+<div class="dice" id="dice">
+<div class="die"></div>
+<div class="die"></div>
+</div>
 <p>اشترِ الشوارع وطوّرها واجمع الإيجارات</p>
 <div id="turnText">دورك أنت</div>
 </div>
@@ -416,7 +479,6 @@ upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==="prop"&&t.owne
 endBtn.disabled=!rolled||current!==0||gameOver||busy;
 }
 </script>
-
 <script>
 "use strict";
 
@@ -442,15 +504,66 @@ await new Promise(resolve=>setTimeout(resolve,220));
 }
 }
 
+// إنشاء نقاط أوجه النرد
+function makeFace(number,faceClass){
+const positions={
+1:[4],
+2:[0,8],
+3:[0,4,8],
+4:[0,2,6,8],
+5:[0,2,4,6,8],
+6:[0,2,3,5,6,8]
+};
+return '<div class="face '+faceClass+'">'+
+Array.from({length:9},(_,i)=>
+'<span class="'+(positions[number].includes(i)?"pip":"empty")+'"></span>'
+).join("")+
+'</div>';
+}
+
+// تجهيز المكعب بستة أوجه
+function buildDie(die,number){
+die.innerHTML=
+makeFace(number,"front")+
+makeFace(7-number,"back")+
+makeFace(3,"right")+
+makeFace(4,"left")+
+makeFace(2,"top")+
+makeFace(5,"bottom");
+}
+
+// عرض نتيجة النرد بحركة دوران ثلاثية الأبعاد
 async function showDice(a,b){
- const el=$("dice");
- el.classList.remove("rolling");
- void el.offsetWidth;
- el.textContent="🎲 🎲";
- el.classList.add("rolling");
- await new Promise(resolve=>setTimeout(resolve,1200));
- el.classList.remove("rolling");
- el.textContent="🎲 "+a+"  |  "+b+" 🎲";
+const dice=$("dice");
+const dies=dice.querySelectorAll(".die");
+
+buildDie(dies[0],a);
+buildDie(dies[1],b);
+
+dies.forEach((die,index)=>{
+die.classList.remove("rolling");
+die.style.transform="rotateX(0deg) rotateY(0deg) rotateZ(0deg)";
+void die.offsetWidth;
+die.classList.add("rolling");
+});
+
+await new Promise(resolve=>setTimeout(resolve,1350));
+
+dies[0].classList.remove("rolling");
+dies[1].classList.remove("rolling");
+
+// وضع الوجه النهائي للأعلى بحسب الرقم الظاهر
+const finalRotations={
+1:"rotateX(0deg) rotateY(0deg)",
+2:"rotateX(90deg) rotateY(0deg)",
+3:"rotateX(0deg) rotateY(-90deg)",
+4:"rotateX(0deg) rotateY(90deg)",
+5:"rotateX(-90deg) rotateY(0deg)",
+6:"rotateX(0deg) rotateY(180deg)"
+};
+
+dies[0].style.transform=finalRotations[a];
+dies[1].style.transform=finalRotations[b];
 }
 
 function ownedAssets(p){
