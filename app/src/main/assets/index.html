@@ -59,6 +59,14 @@ overflow:hidden
 .logo{font-size:clamp(25px,5vw,65px);font-weight:bold;color:#ffd02f;text-shadow:0 4px 3px #000}
 .center p{font-weight:bold;font-size:clamp(10px,1.5vw,18px)}
 .dice{font-size:clamp(30px,5vw,60px);margin:8px}
+.dice.rolling{animation:diceRoll .12s ease-in-out infinite}
+@keyframes diceRoll{
+0%{transform:rotate(0deg) scale(1)}
+25%{transform:rotate(15deg) scale(1.2)}
+50%{transform:rotate(-15deg) scale(.9)}
+75%{transform:rotate(10deg) scale(1.15)}
+100%{transform:rotate(0deg) scale(1)}
+}
 
 .tile{
 position:relative;
@@ -174,13 +182,15 @@ gap:5px
 button{padding:6px;font-size:10px}
 #log{height:65px}
 }
+
 /* لوحة مستطيلة بالعرض */
 .board{
-  aspect-ratio:1.5 / 1 !important;
-  width:100%;
-  max-width:calc(100vw - 16px);
-  margin-inline:auto;
-  }</style>
+aspect-ratio:1.5 / 1 !important;
+width:100%;
+max-width:calc(100vw - 16px);
+margin-inline:auto;
+}
+</style>
 </head>
 <body>
 <main>
@@ -334,7 +344,7 @@ el.id="tile"+t.id;
 el.className="tile "+(t.type==="prop"?"property":"special");
 el.style.gridRow=coords[t.id][0]+1;
 el.style.gridColumn=coords[t.id][1]+1;
-if(t.type==="prop")el.style.setProperty("--c",t.color);
+if(t.type==="prop")el.style.setProperty("--c","#d6a84b");
 el.innerHTML=(t.type==="prop"?'<div class="stripe"></div>':"")+
 '<div class="symbol">'+(t.type==="prop"?"🏠":symbols[t.type]||"🎲")+'</div>'+
 '<div class="nm">'+t.name+'</div>'+
@@ -357,7 +367,7 @@ playersEl.appendChild(row);
 tiles.forEach(t=>{
 const el=$("tile"+t.id);
 if(!el)return;
-el.style.setProperty("--c",t.owner!==null?players[t.owner].color:t.color);
+el.style.setProperty("--c",t.owner!==null?players[t.owner].color:"#d6a84b");
 el.querySelectorAll(".tokens,.owner-mark,.owner-flag,.developments").forEach(x=>x.remove());
 const sym=el.querySelector(".symbol");
 sym.innerHTML=t.owner!==null&&t.level>0?shape(t.level,players[t.owner].color):(t.type==="prop"?"🏠":symbols[t.type]||"🎲");
@@ -410,7 +420,7 @@ endBtn.disabled=!rolled||current!==0||gameOver||busy;
 <script>
 "use strict";
 
-// تحريك اللاعب ومنح مكافأة البداية لأول 30 دورة فقط
+// تحريك اللاعب ومنح مكافأة البداية لأول 30 دورة
 async function animateMove(p,steps){
 for(let i=0;i<steps;i++){
 p.pos=(p.pos+1)%tiles.length;
@@ -432,8 +442,15 @@ await new Promise(resolve=>setTimeout(resolve,220));
 }
 }
 
-function showDice(a,b){
-$("dice").textContent="🎲 "+a+"  |  "+b+" 🎲";
+async function showDice(a,b){
+ const el=$("dice");
+ el.classList.remove("rolling");
+ void el.offsetWidth;
+ el.textContent="🎲 🎲";
+ el.classList.add("rolling");
+ await new Promise(resolve=>setTimeout(resolve,1200));
+ el.classList.remove("rolling");
+ el.textContent="🎲 "+a+"  |  "+b+" 🎲";
 }
 
 function ownedAssets(p){
@@ -751,7 +768,7 @@ return;
 rolled=true;
 const a=1+Math.floor(Math.random()*6);
 const b=1+Math.floor(Math.random()*6);
-showDice(a,b);
+await showDice(a,b);
 log(p.name+" رمى النرد: "+a+" + "+b+" = "+(a+b));
 await animateMove(p,a+b);
 if(!p.alive||gameOver)return;
@@ -797,7 +814,7 @@ busy=true;
 render();
 const a=1+Math.floor(Math.random()*6);
 const b=1+Math.floor(Math.random()*6);
-showDice(a,b);
+await showDice(a,b);
 log(p.name+" رمى النرد: "+a+" + "+b+" = "+(a+b));
 await animateMove(p,a+b);
 if(p.alive&&!gameOver)await resolve(p);
