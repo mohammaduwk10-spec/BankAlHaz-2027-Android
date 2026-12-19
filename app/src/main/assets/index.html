@@ -9,13 +9,13 @@
 body{margin:0;padding:8px;background:radial-gradient(#164b9e,#04102e);color:white;font-family:Tahoma,Arial}
 main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(220px,.7fr);gap:10px;max-width:1500px;margin:auto;min-height:96vh}
 .board-wrap{display:grid;place-items:center;min-width:0}
-.board{width:min(100%,calc(96vh * 1.2));aspect-ratio:1.2;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);gap:3px;padding:5px;background:linear-gradient(135deg,#fff0a5,#9a5c12);border:3px solid #ffcf45;border-radius:15px;touch-action:pan-x pan-y}
-.center{grid-column:2/8;grid-row:2/8;background:radial-gradient(#0758d9,#031b55);border:3px solid #ffc629;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.board{width:min(100%,calc(96vh * 1.125));aspect-ratio:1.125;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr));gap:3px;padding:5px;background:linear-gradient(135deg,#fff0a5,#9a5c12);border:3px solid #ffcf45;border-radius:15px;touch-action:pan-x pan-y pinch-zoom}
+.center{grid-column:2/9;grid-row:2/8;background:radial-gradient(#0758d9,#031b55);border:3px solid #ffc629;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
 .logo{font-size:clamp(25px,5vw,65px);font-weight:bold;color:#ffd02f;text-shadow:0 4px 3px #000}
 .center p{font-weight:bold;font-size:clamp(10px,1.5vw,18px)}
 .dice{font-size:clamp(30px,5vw,60px);margin:8px}
 .tile{position:relative;min-width:0;min-height:0;border:2px solid #a66c18;border-radius:7px;background:linear-gradient(145deg,#fff9e7,#e7d7ac);color:#071326;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2px;font-size:clamp(8px,1.15vw,15px);font-weight:bold;overflow:hidden}
-.tile.property{background:linear-gradient(145deg,color-mix(in srgb,var(--c),white 70%),var(--c))}
+.tile.property{background:linear-gradient(145deg,color-mix(in srgb,var(--c),white 62%),var(--c));border-color:color-mix(in srgb,var(--c),#111 28%)}
 .stripe{position:absolute;top:0;left:0;right:0;height:13%;background:var(--c)}
 .nm{margin-top:5px;overflow-wrap:anywhere;z-index:1}
 .symbol{font-size:clamp(15px,2.5vw,30px);line-height:1.1;z-index:1}
@@ -47,7 +47,7 @@ button:disabled{opacity:.4}
 .btns button{max-width:100%}
 @media(orientation:portrait){
 main{grid-template-columns:1fr;min-height:auto}
-.board{width:min(100%,95vw);aspect-ratio:1}
+.board{width:min(100%,95vw);aspect-ratio:1.125}
 .tile{font-size:clamp(7px,1.9vw,12px)}
 .side{display:grid;grid-template-columns:1fr 1fr}
 .side .panel:first-child,.side .panel:last-child{grid-column:1/-1}
@@ -55,7 +55,7 @@ main{grid-template-columns:1fr;min-height:auto}
 @media(orientation:landscape) and (max-height:520px){
 body{padding:3px}
 main{min-height:calc(100vh - 6px);grid-template-columns:minmax(0,1.5fr) minmax(200px,.7fr);gap:5px}
-.board{width:min(100%,calc(96vh * 1.2))}
+.board{width:min(100%,calc(96vh * 1.125));aspect-ratio:1.125}
 .panel{padding:4px}
 .player{padding:3px;font-size:10px}
 button{padding:6px;font-size:10px}
@@ -155,9 +155,9 @@ const board=$("board"),playersEl=$("players"),statusEl=$("status"),logEl=$("log"
 const rollBtn=$("roll"),buyBtn=$("buy"),upgradeBtn=$("upgrade"),endBtn=$("end");
 
 const coords=[];
-for(let c=0;c<8;c++)coords.push([0,c]);
-for(let r=1;r<8;r++)coords.push([r,7]);
-for(let c=6;c>=0;c--)coords.push([7,c]);
+for(let c=0;c<9;c++)coords.push([0,c]);
+for(let r=1;r<8;r++)coords.push([r,8]);
+for(let c=7;c>=0;c--)coords.push([7,c]);
 for(let r=6;r>=1;r--)coords.push([r,0]);
 
 function log(s){
@@ -222,8 +222,7 @@ el.innerHTML=(t.type==="prop"?'<div class="stripe"></div>':"")+
 board.appendChild(el);
 }
 tiles.forEach(makeTile);
-
-function render(){
+  function render(){
 playersEl.innerHTML="";
 players.forEach((p,i)=>{
 const row=document.createElement("div");
@@ -284,10 +283,12 @@ rollBtn.textContent=current!==0?"انتظر دورك":rolled?"تم رمي الن
 buyBtn.disabled=!rolled||current!==0||!landed||landed.type!=="prop"||landed.owner!==null||players[0].cash<landed.price||busy;
 upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==="prop"&&t.owner===0&&t.level<MAX_LEVEL&&players[0].cash>=upgradeCost(t))||busy;
 endBtn.disabled=!rolled||current!==0||gameOver||busy;
-}// تحريك اللاعب ومنح مكافأة البداية لأول 30 دورة فقط
+}
+
+// تحريك اللاعب ومنح مكافأة البداية لأول 30 دورة فقط
 async function animateMove(p,steps){
 for(let i=0;i<steps;i++){
-p.pos=(p.pos+1)%30;
+p.pos=(p.pos+1)%tiles.length;
 if(p.pos===0){
 p.laps++;
 if(p.laps<=30){
