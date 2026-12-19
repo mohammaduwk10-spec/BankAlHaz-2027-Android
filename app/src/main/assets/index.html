@@ -488,7 +488,7 @@ for(let i=0;i<steps;i++){
 p.pos=(p.pos+1)%tiles.length;
 if(p.pos===0){
 p.laps++;
-if(p.laps<=30){
+if(p.laps<=20){
 p.cash+=200;
 log(p.name+" مرّ على البداية وحصل على 200 جنيه ("+p.laps+"/30)");
 }else if(p.laps===31){
