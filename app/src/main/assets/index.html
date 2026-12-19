@@ -1,11 +1,9 @@
-
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=3, user-scalable=yes">
 <meta name="theme-color" content="#10182b">
 <title>بنك الحظ 2027</title>
-
 <style>
 :root{
 --navy:#061b50;
@@ -435,6 +433,7 @@ name:n,
 color:colors[i],
 cash:1500,
 pos:0,
+laps:0,
 jailed:0,
 alive:true
 }));
@@ -481,7 +480,7 @@ d.style.setProperty('--light','#fff9e7');
 }
 
 let stripe=t.type==='prop'?
-'<div class="stripe" style="background:'+t.color+'"></div>':'';
+'<div class="stripe" style="background:var(--c)"></div>':'';
 
 let sym=t.type==='prop'?'🏠':(symbols[t.type]||'🎲');
 let sub=t.type==='chance'?
@@ -519,6 +518,7 @@ playersEl.appendChild(d);
 
 tiles.forEach(t=>{
 let n=document.getElementById('tile'+t.id);
+n.style.setProperty('--c',t.owner!==null?players[t.owner].color:t.color);
 
 ['tokens','owner-mark','owner-flag','developments','stage-tag']
 .forEach(cls=>{
@@ -573,8 +573,11 @@ if(t.level>0){
 let dev=document.createElement('span');
 dev.className='developments';
 dev.textContent='مستوى '+t.level;
-dev.title='المستوى '+t.level+': '+
-upgradeStages[t.level].name+' • الإيجار '+rent(t)+' جنيه';
+dev.title='المستوى '+t.level+' • الإيجار '+rent(t)+' جنيه';
+n.appendChild(dev);
+}
+}
+});upgradeStages[t.level].name+' • الإيجار '+rent(t)+' جنيه';
 n.appendChild(dev);
 }
 }
@@ -661,12 +664,18 @@ function flagSvg(color){
 return '<svg viewBox="0 0 32 42" xmlns="http://www.w3.org/2000/svg"><path d="M6 3V39" stroke="#f7d36b" stroke-width="3" stroke-linecap="round"/><path d="M8 5 Q17 1 28 6 L24 15 Q16 12 8 17 Z" fill="'+color+'" stroke="#fff1b5" stroke-width="1.4"/><path d="M8 5 Q17 1 28 6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/><path d="M2 40H11" stroke="#f7d36b" stroke-width="3" stroke-linecap="round"/></svg>';
 }
 
+// الحركة العادية مع حد 30 دورة لمكافأة البداية
 function move(p,steps){
 let old=p.pos;
 p.pos=(p.pos+steps)%30;
 if(p.pos<old){
+p.laps=(p.laps||0)+1;
+if(p.laps<=30){
 p.cash+=200;
-log(p.name+' مرّ على البداية وحصل على 200 جنيه');
+log(p.name+' مرّ على البداية وحصل على 200 جنيه ('+p.laps+'/30)');
+}else{
+log(p.name+' أكمل 30 دورة؛ توقفت مكافأة البداية');
+}
 }
 }
 
@@ -675,8 +684,13 @@ for(let k=0;k<steps;k++){
 p.pos=(p.pos+1)%30;
 
 if(p.pos===0){
+p.laps=(p.laps||0)+1;
+if(p.laps<=30){
 p.cash+=200;
-log(p.name+' مرّ على البداية وحصل على 200 جنيه');
+log(p.name+' مرّ على البداية وحصل على 200 جنيه ('+p.laps+'/30)');
+}else{
+log(p.name+' أكمل 30 دورة؛ توقفت مكافأة البداية');
+}
 }
 
 render();
@@ -716,58 +730,59 @@ void diceEl.offsetWidth;
 diceEl.classList.add('rolling');
 window.setTimeout(()=>diceEl.classList.remove('rolling'),750);
 }
+
 // ===============================
 // نظام بيع الشوارع وخفض التطوير
 // ===============================
 
 function ownedAssets(p){
-    const index=players.indexOf(p);
-    return tiles.filter(t=>t.type==='prop'&&t.owner===index);
+const index=players.indexOf(p);
+return tiles.filter(t=>t.type==='prop'&&t.owner===index);
 }
 
 function downgradeStreet(p,t){
-    if(!t||t.level<=0)return false;
+if(!t||t.level<=0)return false;
 
-    const oldLevel=t.level;
-    const previousCost=Math.ceil(t.price*(.5+.22*(oldLevel-1)));
-    const refund=Math.floor(previousCost*.4);
+const oldLevel=t.level;
+const previousCost=Math.ceil(t.price*(.5+.22*(oldLevel-1)));
+const refund=Math.floor(previousCost*.4);
 
-    t.level--;
-    p.cash+=refund;
+t.level--;
+p.cash+=refund;
 
-    log(p.name+' خفّض تطوير '+t.name+' واسترد '+refund+' جنيه');
-    render();
-    return true;
+log(p.name+' خفّض تطوير '+t.name+' واسترد '+refund+' جنيه');
+render();
+return true;
 }
 
 function sellStreet(p,t){
-    if(!t||t.owner!==players.indexOf(p))return false;
+if(!t||t.owner!==players.indexOf(p))return false;
 
-    const refund=Math.floor(t.price*.5+t.price*.12*t.level);
+const refund=Math.floor(t.price*.5+t.price*.12*t.level);
 
-    t.owner=null;
-    t.level=0;
-    p.cash+=refund;
+t.owner=null;
+t.level=0;
+p.cash+=refund;
 
-    log(p.name+' باع '+t.name+' للبنك واسترد '+refund+' جنيه');
-    render();
-    return true;
+log(p.name+' باع '+t.name+' للبنك واسترد '+refund+' جنيه');
+render();
+return true;
 }
 
 function liquidateOne(p){
-    const assets=ownedAssets(p);
-    if(!assets.length)return false;
+const assets=ownedAssets(p);
+if(!assets.length)return false;
 
-    const developed=assets
-        .filter(t=>t.level>0)
-        .sort((a,b)=>b.level-a.level);
+const developed=assets
+.filter(t=>t.level>0)
+.sort((a,b)=>b.level-a.level);
 
-    if(developed.length){
-        return downgradeStreet(p,developed[0]);
-    }
+if(developed.length){
+return downgradeStreet(p,developed[0]);
+}
 
-    const street=assets.sort((a,b)=>a.price-b.price)[0];
-    return sellStreet(p,street);
+const street=assets.sort((a,b)=>a.price-b.price)[0];
+return sellStreet(p,street);
 }
 
 // ===============================
@@ -775,43 +790,41 @@ function liquidateOne(p){
 // ===============================
 
 function bankrupt(p){
-    if(!p.alive)return;
+if(!p.alive)return;
 
-    const index=players.indexOf(p);
+const index=players.indexOf(p);
 
-    p.cash=0;
-    p.alive=false;
-    p.jailed=0;
+p.cash=0;
+p.alive=false;
+p.jailed=0;
 
-    tiles.forEach(t=>{
-        if(t.owner===index){
-            t.owner=null;
-            t.level=0;
-        }
-    });
+tiles.forEach(t=>{
+if(t.owner===index){
+t.owner=null;
+t.level=0;
+}
+});
 
-    log(p.name+' أعلن إفلاسه وخسر جميع ممتلكاته');
-    setStatus(p.name+' أفلس وخرج من اللعبة');
+log(p.name+' أعلن إفلاسه وخسر جميع ممتلكاته');
+setStatus(p.name+' أفلس وخرج من اللعبة');
 
-    render();
+render();
 
-    const survivors=players.filter(x=>x.alive);
+const survivors=players.filter(x=>x.alive);
 
-    if(survivors.length<=1){
-        gameOver=true;
+if(survivors.length<=1){
+gameOver=true;
 
-        if(survivors.length===1){
-            modal(
-                '🏆 انتهت اللعبة',
-                'الفائز هو '+survivors[0].name+'! مبروك.',
-                [['حسناً',()=>{}]]
-            );
-        }else{
-            modal('انتهت اللعبة','لا يوجد فائز.',[
-                ['حسناً',()=>{}]
-            ]);
-        }
-    }
+if(survivors.length===1){
+modal('🏆 انتهت اللعبة',
+'الفائز هو '+survivors[0].name+'! مبروك.',
+[['حسناً',()=>{}]]);
+}else{
+modal('انتهت اللعبة','لا يوجد فائز.',[
+['حسناً',()=>{}]
+]);
+}
+}
 }
 
 // ===============================
@@ -819,97 +832,93 @@ function bankrupt(p){
 // ===============================
 
 async function chargePlayer(p,amount,reason){
-    amount=Math.max(0,Math.ceil(amount));
+amount=Math.max(0,Math.ceil(amount));
 
-    if(!p.alive)return false;
-    if(amount===0)return true;
+if(!p.alive)return false;
+if(amount===0)return true;
 
-    while(p.cash<amount && p.alive){
+while(p.cash<amount&&p.alive){
 
-        // الذكاء الاصطناعي يبيع أو يخفض التطوير تلقائياً
-        if(players.indexOf(p)!==0){
-            if(!liquidateOne(p)){
-                bankrupt(p);
-                return false;
-            }
-            continue;
-        }
+if(players.indexOf(p)!==0){
+if(!liquidateOne(p)){
+bankrupt(p);
+return false;
+}
+continue;
+}
 
-        // اللاعب البشري يختار بنفسه
-        const assets=ownedAssets(p);
+const assets=ownedAssets(p);
 
-        if(!assets.length){
-            bankrupt(p);
-            return false;
-        }
+if(!assets.length){
+bankrupt(p);
+return false;
+}
 
-        const choices=[];
+const choices=[];
 
-        assets.forEach(t=>{
-            if(t.level>0){
-                const oldLevel=t.level;
-                const previousCost=Math.ceil(
-                    t.price*(.5+.22*(oldLevel-1))
-                );
-                const refund=Math.floor(previousCost*.4);
+assets.forEach(t=>{
+if(t.level>0){
+const oldLevel=t.level;
+const previousCost=Math.ceil(t.price*(.5+.22*(oldLevel-1)));
+const refund=Math.floor(previousCost*.4);
 
-                choices.push([
-                    'خفض تطوير '+t.name+
-                    ' (المستوى '+t.level+') واسترداد '+refund+' جنيه',
-                    ()=>{
-                        downgradeStreet(p,t);
-                    }
-                ]);
-            }
+choices.push([
+'خفض تطوير '+t.name+
+' (المستوى '+t.level+') واسترداد '+refund+' جنيه',
+()=>{
+downgradeStreet(p,t);
+}
+]);
+}
 
-            const refund=Math.floor(t.price*.5+t.price*.12*t.level);
+const refund=Math.floor(t.price*.5+t.price*.12*t.level);
 
-            choices.push([
-                'بيع '+t.name+' للبنك واسترداد '+refund+' جنيه',
-                ()=>{
-                    sellStreet(p,t);
-                }
-            ]);
-        });
+choices.push([
+'بيع '+t.name+' للبنك واسترداد '+refund+' جنيه',
+()=>{
+sellStreet(p,t);
+}
+]);
+});
 
-        const paid=await new Promise(resolve=>{
-            const buttons=choices.map(([label,action])=>[
-                label,
-                ()=>{
-                    action();
-                    resolve(true);
-                }
-            ]);
+const paid=await new Promise(resolve=>{
+const buttons=choices.map(([label,action])=>[
+label,
+()=>{
+action();
+resolve(true);
+}
+]);
 
-            buttons.push([
-                'إعلان الإفلاس',
-                ()=>{
-                    bankrupt(p);
-                    resolve(false);
-                }
-            ]);
+buttons.push([
+'إعلان الإفلاس',
+()=>{
+bankrupt(p);
+resolve(false);
+}
+]);
 
-            modal(
-                'رصيدك لا يكفي للسداد',
-                'المطلوب دفع '+amount+
-                ' جنيه بسبب: '+reason+
-                '\nرصيدك الحالي: '+p.cash+
-                ' جنيه.\nاختر خفض تطوير أو بيع شارع.',
-                buttons
-            );
-        });
+modal(
+'رصيدك لا يكفي للسداد',
+'المطلوب دفع '+amount+
+' جنيه بسبب: '+reason+
+'\nرصيدك الحالي: '+p.cash+
+' جنيه.\nاختر خفض تطوير أو بيع شارع.',
+buttons
+);
+});
 
-        if(!paid)return false;
-    }
+if(!paid)return false;
+}
 
-    if(!p.alive)return false;
+if(!p.alive)return false;
 
-    p.cash=Math.max(0,p.cash-amount);
+p.cash=Math.max(0,p.cash-amount);
 
-    log(p.name+' دفع '+amount+' جنيه بسبب '+reason);
-    render();
+log(p.name+' دفع '+amount+' جنيه بسبب '+reason);
+render();
 
-    return true;
+return true;
 }
 
 // ===============================
@@ -917,109 +926,55 @@ async function chargePlayer(p,amount,reason){
 // ===============================
 
 async function drawLuckCard(p){
+const deck=[
+{title:'هدية من البنك',text:'مبروك! حصلت على 200 جنيه.',amount:200,icon:'🎁'},
+{title:'جائزة الحظ',text:'كسبت جائزة نقدية قدرها 150 جنيهاً.',amount:150,icon:'🏆'},
+{title:'فاتورة مفاجئة',text:'عليك دفع 100 جنيه للصيانة.',amount:-100,icon:'🧾'},
+{title:'إصلاحات السيارة',text:'ادفع 80 جنيهاً مقابل الإصلاحات.',amount:-80,icon:'🚗'},
+{title:'مكافأة التقدم',text:'تحرك 3 خانات إضافية إلى الأمام!',move:3,icon:'🎲'},
+{title:'ضريبة مفاجئة',text:'ادفع 120 جنيهاً للبنك.',amount:-120,icon:'💰'},
+{title:'حظ سعيد',text:'تحصل على 250 جنيهاً من البنك.',amount:250,icon:'🍀'}
+];
 
-    const deck=[
-        {
-            title:'هدية من البنك',
-            text:'مبروك! حصلت على 200 جنيه.',
-            amount:200,
-            icon:'🎁'
-        },
-        {
-            title:'جائزة الحظ',
-            text:'كسبت جائزة نقدية قدرها 150 جنيهاً.',
-            amount:150,
-            icon:'🏆'
-        },
-        {
-            title:'فاتورة مفاجئة',
-            text:'عليك دفع 100 جنيه للصيانة.',
-            amount:-100,
-            icon:'🧾'
-        },
-        {
-            title:'إصلاحات السيارة',
-            text:'ادفع 80 جنيهاً مقابل الإصلاحات.',
-            amount:-80,
-            icon:'🚗'
-        },
-        {
-            title:'مكافأة التقدم',
-            text:'تحرك 3 خانات إضافية إلى الأمام!',
-            move:3,
-            icon:'🎲'
-        },
-        {
-            title:'ضريبة مفاجئة',
-            text:'ادفع 120 جنيهاً للبنك.',
-            amount:-120,
-            icon:'💰'
-        },
-        {
-            title:'حظ سعيد',
-            text:'تحصل على 250 جنيهاً من البنك.',
-            amount:250,
-            icon:'🍀'
-        }
-    ];
+const card=deck[Math.floor(Math.random()*deck.length)];
+setStatus('كارت الحظ: '+card.title);
 
-    const card=deck[Math.floor(Math.random()*deck.length)];
+const execute=async()=>{
+if(!p.alive)return;
 
-    setStatus('كارت الحظ: '+card.title);
+log(p.name+' سحب بطاقة: '+card.title);
 
-    const execute=async()=>{
+if(card.amount>0){
+p.cash+=card.amount;
+log(p.name+' حصل على '+card.amount+' جنيه');
+}
 
-        if(!p.alive)return;
+if(card.amount<0){
+const paid=await chargePlayer(p,Math.abs(card.amount),card.title);
+if(!paid)return;
+}
 
-        log(p.name+' سحب بطاقة: '+card.title);
+if(card.move){
+log(p.name+' تحرك '+card.move+' خانات إضافية');
+await animateMove(p,card.move);
+if(p.alive)await resolve(p,true);
+}
 
-        if(card.amount>0){
-            p.cash+=card.amount;
-            log(p.name+' حصل على '+card.amount+' جنيه');
-        }
+render();
+};
 
-        if(card.amount<0){
-            const paid=await chargePlayer(
-                p,
-                Math.abs(card.amount),
-                card.title
-            );
+if(players.indexOf(p)===0){
+const body='🎴 '+card.icon+'\n\n'+card.title+'\n\n'+card.text;
 
-            if(!paid)return;
-        }
-
-        if(card.move){
-            log(p.name+' تحرك '+card.move+' خانات إضافية');
-            await animateMove(p,card.move);
-            if(p.alive){
-                await resolve(p,true);
-            }
-        }
-
-        render();
-    };
-
-    // إظهار البطاقة للاعب البشري
-    if(players.indexOf(p)===0){
-
-        const body=
-            '🎴 '+card.icon+'\n\n'+
-            card.title+'\n\n'+card.text;
-
-        await new Promise(resolve=>{
-            modal(
-                'بطاقة الحظ',
-                body,
-                [['استمرار',async()=>{
-                    await execute();
-                    resolve();
-                }]]
-            );
-        });
-
-    }else{
-        await execute();
-    }
+await new Promise(resolve=>{
+modal('بطاقة الحظ',body,[['استمرار',async()=>{
+await execute();
+resolve();
+}]]);
+});
+}else{
+await execute();
+}
 }
 
 // ===============================
@@ -1027,92 +982,55 @@ async function drawLuckCard(p){
 // ===============================
 
 async function resolve(p,skipChance){
+if(!p.alive||gameOver)return;
 
-    if(!p.alive||gameOver)return;
+const t=tiles[p.pos];
+if(!t)return;
 
-    const t=tiles[p.pos];
-    if(!t)return;
+landed=t;
+log(p.name+' وصل إلى '+t.name);
 
-    landed=t;
+if(t.type==='prop'){
+if(t.owner===null){
+setStatus(t.name+' متاحة للشراء بسعر '+t.price+' جنيه.');
+}else if(t.owner!==players.indexOf(p)){
+const owner=players[t.owner];
 
-    log(p.name+' وصل إلى '+t.name);
+if(owner&&owner.alive){
+const amount=rent(t);
+const paid=await chargePlayer(p,amount,'إيجار '+t.name);
 
-    if(t.type==='prop'){
+if(paid){
+owner.cash+=amount;
+log(owner.name+' حصل على '+amount+' جنيه إيجاراً');
+}
+}
+}else{
+setStatus('هذا شارعك! المستوى '+t.level+
+'/'+MAX_UPGRADE_LEVEL+'. الإيجار الحالي '+rent(t)+' جنيه.');
+}
+}else if(t.type==='start'){
+setStatus('وصلت إلى خانة البداية.');
+}else if(t.type==='tax'){
+await chargePlayer(p,t.price,'الضريبة');
+}else if(t.type==='bonus'){
+p.cash+=150;
+log(p.name+' حصل على مكافأة 150 جنيه');
+setStatus('مكافأة! حصلت على 150 جنيه.');
+}else if(t.type==='chance'&&!skipChance){
+await drawLuckCard(p);
+}else if(t.type==='goto'){
+p.pos=9;
+p.jailed=1;
+log(p.name+' ذهب إلى السجن');
+setStatus('ذهبت إلى السجن! ستفوت دوراً واحداً.');
+}else if(t.type==='jail'){
+setStatus('مجرد زيارة للسجن.');
+}else{
+setStatus('استراحة هادئة.');
+}
 
-        if(t.owner===null){
-
-            setStatus(
-                t.name+' متاحة للشراء بسعر '+t.price+' جنيه.'
-            );
-
-        }else if(t.owner!==players.indexOf(p)){
-
-            const owner=players[t.owner];
-
-            if(owner&&owner.alive){
-
-                const amount=rent(t);
-
-                const paid=await chargePlayer(
-                    p,
-                    amount,
-                    'إيجار '+t.name
-                );
-
-                if(paid){
-                    owner.cash+=amount;
-                    log(owner.name+' حصل على '+amount+' جنيه إيجاراً');
-                }
-
-            }
-
-        }else{
-
-            setStatus(
-                'هذا شارعك! المستوى '+t.level+
-                '/'+MAX_UPGRADE_LEVEL+
-                '. الإيجار الحالي '+rent(t)+' جنيه.'
-            );
-        }
-
-    }else if(t.type==='start'){
-
-        p.cash+=200;
-        log(p.name+' حصل على مكافأة البداية 200 جنيه');
-        setStatus('مكافأة البداية: 200 جنيه.');
-
-    }else if(t.type==='tax'){
-
-        await chargePlayer(p,t.price,'الضريبة');
-
-    }else if(t.type==='bonus'){
-
-        p.cash+=150;
-        log(p.name+' حصل على مكافأة 150 جنيه');
-        setStatus('مكافأة! حصلت على 150 جنيه.');
-
-    }else if(t.type==='chance'&&!skipChance){
-
-        await drawLuckCard(p);
-
-    }else if(t.type==='goto'){
-
-        p.pos=9;
-        p.jailed=1;
-
-        log(p.name+' ذهب إلى السجن');
-        setStatus('ذهبت إلى السجن! ستفوت دوراً واحداً.');
-
-    }else if(t.type==='jail'){
-
-        setStatus('مجرد زيارة للسجن.');
-
-    }else{
-
-        setStatus('استراحة هادئة.');
-    }
-
-    render();
+render();
 }
 
 // ===============================
@@ -1120,23 +1038,20 @@ async function resolve(p,skipChance){
 // ===============================
 
 function buy(){
+const p=players[0];
+const t=landed;
 
-    const p=players[0];
-    const t=landed;
+if(!rolled||current!==0||!t)return;
+if(t.type!=='prop'||t.owner!==null)return;
+if(p.cash<t.price)return;
 
-    if(!rolled||current!==0||!t)return;
-    if(t.type!=='prop'||t.owner!==null)return;
-    if(p.cash<t.price)return;
+p.cash-=t.price;
+t.owner=0;
+t.level=0;
 
-    p.cash-=t.price;
-    t.owner=0;
-    t.level=0;
-
-    log('اشتريت '+t.name+' مقابل '+t.price+' جنيه');
-
-    setStatus('مبروك! أصبح '+t.name+' ملكك.');
-
-    render();
+log('اشتريت '+t.name+' مقابل '+t.price+' جنيه');
+setStatus('مبروك! أصبح '+t.name+' ملكك.');
+render();
 }
 
 // ===============================
@@ -1144,71 +1059,51 @@ function buy(){
 // ===============================
 
 function upgradeTile(t){
+const p=players[0];
 
-    const p=players[0];
+if(!rolled||current!==0||!t)return;
+if(t.type!=='prop'||t.owner!==0)return;
+if(t.level>=MAX_UPGRADE_LEVEL)return;
 
-    if(!rolled||current!==0||!t)return;
-    if(t.type!=='prop'||t.owner!==0)return;
-    if(t.level>=MAX_UPGRADE_LEVEL)return;
+const cost=upgradeCost(t);
 
-    const cost=upgradeCost(t);
+if(p.cash<cost){
+setStatus('رصيدك لا يكفي للتطوير.');
+return;
+}
 
-    if(p.cash<cost){
-        setStatus('رصيدك لا يكفي للتطوير.');
-        return;
-    }
+p.cash-=cost;
+t.level++;
 
-    const before=rent(t);
+const after=rent(t);
 
-    p.cash-=cost;
-    t.level++;
-
-    const after=rent(t);
-
-    log(
-        'طورت '+t.name+
-        ' إلى المستوى '+t.level+
-        ' مقابل '+cost+' جنيه'
-    );
-
-    setStatus(
-        'تم التطوير! الإيجار الجديد '+after+' جنيه.'
-    );
-
-    render();
+log('طورت '+t.name+' إلى المستوى '+t.level+' مقابل '+cost+' جنيه');
+setStatus('تم التطوير! الإيجار الجديد '+after+' جنيه.');
+render();
 }
 
 function upgrade(){
+if(!rolled||current!==0)return;
 
-    if(!rolled||current!==0)return;
+const owned=tiles.filter(t=>
+t.type==='prop'&&t.owner===0&&t.level<MAX_UPGRADE_LEVEL
+);
 
-    const p=players[0];
+if(!owned.length){
+setStatus('لا يوجد شارع يمكنك تطويره.');
+return;
+}
 
-    const owned=tiles.filter(t=>
-        t.type==='prop'&&
-        t.owner===0&&
-        t.level<MAX_UPGRADE_LEVEL
-    );
+const choices=owned.map(t=>[
+t.name+' • المستوى '+t.level+' • التكلفة '+upgradeCost(t)+' جنيه',
+()=>upgradeTile(t)
+]);
 
-    if(!owned.length){
-        setStatus('لا يوجد شارع يمكنك تطويره.');
-        return;
-    }
+choices.push(['إلغاء',()=>{}]);
 
-    const choices=owned.map(t=>[
-        t.name+
-        ' • المستوى '+t.level+
-        ' • التكلفة '+upgradeCost(t)+' جنيه',
-        ()=>upgradeTile(t)
-    ]);
-
-    choices.push(['إلغاء',()=>{}]);
-
-    modal(
-        'اختر الشارع للتطوير',
-        'كل تطوير يغيّر شكل علامة الشارع ويزيد الإيجار.',
-        choices
-    );
+modal('اختر الشارع للتطوير',
+'كل تطوير يغيّر شكل علامة الشارع ويزيد الإيجار.',
+choices);
 }
 
 // ===============================
@@ -1216,38 +1111,36 @@ function upgrade(){
 // ===============================
 
 function next(){
+if(gameOver)return;
 
-    if(gameOver)return;
+const alive=players.filter(p=>p.alive);
 
-    const alive=players.filter(p=>p.alive);
+if(alive.length<=1){
+gameOver=true;
+if(alive.length===1){
+modal('انتهت اللعبة','الفائز هو '+alive[0].name,[
+['حسناً',()=>{}]
+]);
+}
+return;
+}
 
-    if(alive.length<=1){
-        gameOver=true;
-        if(alive.length===1){
-            modal('انتهت اللعبة','الفائز هو '+alive[0].name,[
-                ['حسناً',()=>{}]
-            ]);
-        }
-        return;
-    }
+let attempts=0;
 
-    let attempts=0;
+do{
+current=(current+1)%players.length;
+attempts++;
+}while(!players[current].alive&&attempts<=players.length);
 
-    do{
-        current=(current+1)%players.length;
-        attempts++;
-    }while(!players[current].alive&&attempts<=players.length);
+rolled=false;
+landed=null;
 
-    rolled=false;
-    landed=null;
+setStatus('دور '+players[current].name);
+render();
 
-    setStatus('دور '+players[current].name);
-
-    render();
-
-    if(current!==0&&players[current].alive){
-        setTimeout(aiTurn,750);
-    }
+if(current!==0&&players[current].alive){
+setTimeout(aiTurn,750);
+}
 }
 
 // ===============================
@@ -1255,83 +1148,65 @@ function next(){
 // ===============================
 
 function aiTurn(){
+if(gameOver)return;
 
-    if(gameOver)return;
+const p=players[current];
 
-    const p=players[current];
+if(!p.alive){
+next();
+return;
+}
 
-    if(!p.alive){
-        next();
-        return;
-    }
-
-    rollAI(p);
+rollAI(p);
 }
 
 async function rollAI(p){
+if(gameOver||!p.alive)return;
 
-    if(gameOver||!p.alive)return;
+if(p.jailed){
+p.jailed=0;
+rolled=true;
+log(p.name+' خرج من السجن بعد تفويت دوره');
+setTimeout(next,700);
+return;
+}
 
-    if(p.jailed){
-        p.jailed=0;
-        rolled=true;
-        log(p.name+' خرج من السجن بعد تفويت دوره');
-        setTimeout(next,700);
-        return;
-    }
+rolled=true;
 
-    rolled=true;
+const a=1+Math.floor(Math.random()*6);
+const b=1+Math.floor(Math.random()*6);
 
-    const a=1+Math.floor(Math.random()*6);
-    const b=1+Math.floor(Math.random()*6);
+showDice(a,b);
+log(p.name+' رمى النرد: '+(a+b));
 
-    showDice(a,b);
+await animateMove(p,a+b);
 
-    log(p.name+' رمى النرد: '+(a+b));
+if(!p.alive||gameOver)return;
 
-    await animateMove(p,a+b);
+await resolve(p);
 
-    if(!p.alive||gameOver)return;
+if(!p.alive||gameOver)return;
 
-    await resolve(p);
+const t=tiles[p.pos];
 
-    if(!p.alive||gameOver)return;
+if(t&&t.type==='prop'){
+if(t.owner===null&&p.cash>t.price+100){
+p.cash-=t.price;
+t.owner=current;
+t.level=0;
+log(p.name+' اشترى '+t.name);
+}else if(t.owner===current&&t.level<MAX_UPGRADE_LEVEL&&
+p.cash>upgradeCost(t)+180){
+const cost=upgradeCost(t);
+p.cash-=cost;
+t.level++;
+log(p.name+' طوّر '+t.name+' إلى المستوى '+t.level);
+}
+}
 
-    const t=tiles[p.pos];
+render();
 
-    if(t&&t.type==='prop'){
-
-        if(t.owner===null&&p.cash>t.price+100){
-
-            p.cash-=t.price;
-            t.owner=current;
-            t.level=0;
-
-            log(p.name+' اشترى '+t.name);
-
-        }else if(
-            t.owner===current&&
-            t.level<MAX_UPGRADE_LEVEL&&
-            p.cash>upgradeCost(t)+180
-        ){
-
-            const cost=upgradeCost(t);
-
-            p.cash-=cost;
-            t.level++;
-
-            log(
-                p.name+' طوّر '+t.name+
-                ' إلى المستوى '+t.level
-            );
-        }
-    }
-
-    render();
-
-    if(!gameOver){
-        setTimeout(next,1100);
-    }
+if(!gameOver)setTimeout(next,1100);
 }
 
 // ===============================
@@ -1339,46 +1214,38 @@ async function rollAI(p){
 // ===============================
 
 async function roll(){
+if(rolled||gameOver)return;
 
-    if(rolled||gameOver)return;
+const p=players[current];
 
-    const p=players[current];
+if(!p.alive){
+next();
+return;
+}
 
-    if(!p.alive){
-        next();
-        return;
-    }
+if(p.jailed){
+p.jailed=0;
+rolled=true;
+setStatus('خرجت من السجن بعد تفويت دور.');
+render();
+return;
+}
 
-    if(p.jailed){
+rolled=true;
+rollBtn.disabled=true;
 
-        p.jailed=0;
-        rolled=true;
+const a=1+Math.floor(Math.random()*6);
+const b=1+Math.floor(Math.random()*6);
+const sum=a+b;
 
-        setStatus('خرجت من السجن بعد تفويت دور.');
-        render();
+showDice(a,b);
+log(p.name+' رمى النرد: '+a+' + '+b+' = '+sum);
 
-        return;
-    }
+await animateMove(p,sum);
 
-    rolled=true;
+if(p.alive&&!gameOver)await resolve(p);
 
-    rollBtn.disabled=true;
-
-    const a=1+Math.floor(Math.random()*6);
-    const b=1+Math.floor(Math.random()*6);
-    const sum=a+b;
-
-    showDice(a,b);
-
-    log(p.name+' رمى النرد: '+a+' + '+b+' = '+sum);
-
-    await animateMove(p,sum);
-
-    if(p.alive&&!gameOver){
-        await resolve(p);
-    }
-
-    render();
+render();
 }
 
 // ===============================
@@ -1393,55 +1260,35 @@ endBtn.onclick=next;
 render();
 
 log('أهلاً بك في بنك الحظ! سيارتك الحمراء هي اللاعب الأول.');
-
 setStatus('ابدأ برمي النرد. اشترِ الشوارع وطوّرها للفوز.');
 
 </script>
 
 <script>
 (function(){
+const btn=document.getElementById('landscapeBtn');
+const msg=document.getElementById('orientationMsg');
 
-    const btn=document.getElementById('landscapeBtn');
-    const msg=document.getElementById('orientationMsg');
+if(!btn)return;
 
-    if(!btn)return;
+btn.addEventListener('click',async function(){
+try{
+const root=document.documentElement;
 
-    btn.addEventListener('click',async function(){
+if(!document.fullscreenElement&&root.requestFullscreen){
+await root.requestFullscreen();
+}
 
-        try{
-
-            const root=document.documentElement;
-
-            if(!document.fullscreenElement&&root.requestFullscreen){
-                await root.requestFullscreen();
-            }
-
-            if(screen.orientation&&screen.orientation.lock){
-
-                await screen.orientation.lock('landscape');
-
-                if(msg){
-                    msg.textContent='تم تفعيل العرض الأفقي.';
-                }
-
-            }else{
-
-                if(msg){
-                    msg.textContent=
-                    'لف الهاتف بالعرض وفعّل التدوير التلقائي.';
-                }
-            }
-
-        }catch(err){
-
-            if(msg){
-                msg.textContent=
-                'فعّل التدوير التلقائي ولف الهاتف بالعرض.';
-            }
-        }
-
-    });
-
+if(screen.orientation&&screen.orientation.lock){
+await screen.orientation.lock('landscape');
+if(msg)msg.textContent='تم تفعيل العرض الأفقي.';
+}else{
+if(msg)msg.textContent='لف الهاتف بالعرض وفعّل التدوير التلقائي.';
+}
+}catch(err){
+if(msg)msg.textContent='فعّل التدوير التلقائي ولف الهاتف بالعرض.';
+}
+});
 })();
 </script>
 
