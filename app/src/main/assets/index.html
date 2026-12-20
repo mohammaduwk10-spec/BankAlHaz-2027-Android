@@ -58,7 +58,6 @@ overflow:hidden
 .logo{font-size:clamp(25px,5vw,65px);font-weight:bold;color:#ffd02f;text-shadow:0 4px 3px #000}
 .center p{font-weight:bold;font-size:clamp(10px,1.5vw,18px)}
 
-/* مكعبات النرد ثلاثية الأبعاد */
 .dice{
 display:flex;
 align-items:center;
@@ -243,7 +242,6 @@ button{padding:6px;font-size:10px}
 #log{height:65px}
 }
 
-/* لوحة مستطيلة بالعرض */
 .board{
 aspect-ratio:1.5 / 1 !important;
 width:100%;
@@ -475,24 +473,25 @@ $("turnText").textContent=gameOver?"انتهت اللعبة":"الدور: "+play
 rollBtn.disabled=rolled||gameOver||current!==0||busy||!players[0].alive;
 rollBtn.textContent=current!==0?"انتظر دورك":rolled?"تم رمي النرد ✓":"ارمِ النرد 🎲";
 buyBtn.disabled=!rolled||current!==0||!landed||landed.type!=="prop"||landed.owner!==null||players[0].cash<landed.price||busy;
-upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==="prop"&&t.owner===0&&t.level<MAX_LEVEL&&players[0].cash>=upgradeCost(t))||busy;
+  upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==="prop"&&t.owner===0&&t.level<MAX_LEVEL&&players[0].cash>=upgradeCost(t))||busy;
 endBtn.disabled=!rolled||current!==0||gameOver||busy;
 }
 </script>
 <script>
 "use strict";
 
-// تحريك اللاعب ومنح مكافأة البداية لأول 30 دورة
+// تحريك اللاعب ومكافأة البداية لأول 15 دورة
 async function animateMove(p,steps){
 for(let i=0;i<steps;i++){
+if(!p.alive||gameOver)return;
 p.pos=(p.pos+1)%tiles.length;
 if(p.pos===0){
 p.laps++;
-if(p.laps<=20){
+if(p.laps<=15){
 p.cash+=200;
-log(p.name+" مرّ على البداية وحصل على 200 جنيه ("+p.laps+"/20)");
-}else if(p.laps===21){
-log(p.name+" أكمل 20 دورة؛ توقفت مكافأة البداية.");
+log(p.name+" مرّ على البداية وحصل على 200 جنيه ("+p.laps+"/15)");
+}else if(p.laps===16){
+log(p.name+" أكمل 15 دورة؛ توقفت مكافأة البداية.");
 }
 }
 render();
@@ -552,7 +551,6 @@ await new Promise(resolve=>setTimeout(resolve,1350));
 dies[0].classList.remove("rolling");
 dies[1].classList.remove("rolling");
 
-// وضع الوجه النهائي للأعلى بحسب الرقم الظاهر
 const finalRotations={
 1:"rotateX(0deg) rotateY(0deg)",
 2:"rotateX(90deg) rotateY(0deg)",
@@ -608,18 +606,23 @@ const index=players.indexOf(p);
 p.cash=0;
 p.alive=false;
 p.jailed=0;
+
 tiles.forEach(t=>{
 if(t.owner===index){
 t.owner=null;
 t.level=0;
 }
 });
+
 log(p.name+" أعلن إفلاسه وخرج من اللعبة.");
 render();
+
 const survivors=players.filter(x=>x.alive);
+
 if(survivors.length<=1){
 gameOver=true;
 render();
+
 if(survivors.length===1){
 modal("🏆 انتهت اللعبة","الفائز هو "+survivors[0].name+"! مبروك.",[["حسناً",()=>{}]]);
 }else{
@@ -636,6 +639,7 @@ if(amount===0)return true;
 
 while(p.cash<amount&&p.alive){
 const assets=ownedAssets(p);
+
 if(!assets.length){
 bankrupt(p);
 return false;
@@ -650,6 +654,7 @@ continue;
 }
 
 const choices=[];
+
 assets.forEach(t=>{
 if(t.level>0){
 const refund=Math.floor(Math.ceil(t.price*(.5+.22*(t.level-1)))*.4);
@@ -658,6 +663,7 @@ choices.push([
 ()=>downgradeStreet(p,t)
 ]);
 }
+
 const refund=Math.floor(t.price*.5+t.price*.12*t.level);
 choices.push([
 "بيع "+t.name+" للبنك واسترداد "+refund+" جنيه",
@@ -673,10 +679,12 @@ action();
 resolve(true);
 }
 ]);
+
 buttons.push(["إعلان الإفلاس",()=>{
 bankrupt(p);
 resolve(false);
 }]);
+
 modal(
 "رصيدك لا يكفي",
 "المطلوب دفع "+amount+" جنيه بسبب "+reason+
@@ -684,6 +692,7 @@ modal(
 buttons
 );
 });
+
 if(!paid)return false;
 }
 
@@ -705,23 +714,29 @@ const deck=[
 {title:"ضريبة مفاجئة",text:"ادفع 120 جنيهاً للبنك.",amount:-120,icon:"💰"},
 {title:"حظ سعيد",text:"تحصل على 250 جنيهاً.",amount:250,icon:"🍀"}
 ];
+
 const card=deck[Math.floor(Math.random()*deck.length)];
 
 async function execute(){
 if(!p.alive)return;
+
 log(p.name+" سحب بطاقة: "+card.title);
+
 if(card.amount>0){
 p.cash+=card.amount;
 log(p.name+" حصل على "+card.amount+" جنيه.");
 }
+
 if(card.amount<0){
 const paid=await chargePlayer(p,Math.abs(card.amount),card.title);
 if(!paid)return;
 }
+
 if(card.move){
 await animateMove(p,card.move);
-if(p.alive)await resolve(p,true);
+if(p.alive&&!gameOver)await resolve(p,true);
 }
+
 render();
 }
 
@@ -742,8 +757,10 @@ await execute();
 // تنفيذ الخانة التي وصل إليها اللاعب
 async function resolve(p,skipChance=false){
 if(!p.alive||gameOver)return;
+
 const t=tiles[p.pos];
 if(!t)return;
+
 landed=t;
 log(p.name+" وصل إلى "+t.name);
 
@@ -752,9 +769,11 @@ if(t.owner===null){
 setStatus(t.name+" متاحة للشراء بسعر "+t.price+" جنيه.");
 }else if(t.owner!==players.indexOf(p)){
 const owner=players[t.owner];
+
 if(owner&&owner.alive){
 const amount=rent(t);
 const paid=await chargePlayer(p,amount,"إيجار "+t.name);
+
 if(paid){
 owner.cash+=amount;
 log(owner.name+" حصل على "+amount+" جنيه إيجاراً.");
@@ -784,17 +803,21 @@ setStatus("وصلت إلى خانة البداية.");
 }else{
 setStatus("استراحة هادئة.");
 }
+
 render();
 }
 
 // شراء شارع
 function buy(){
 const p=players[0],t=landed;
+
 if(!rolled||current!==0||!t||t.type!=="prop"||t.owner!==null)return;
 if(p.cash<t.price)return;
+
 p.cash-=t.price;
 t.owner=0;
 t.level=0;
+
 log("اشتريت "+t.name+" مقابل "+t.price+" جنيه.");
 setStatus("مبروك! أصبح "+t.name+" ملكك.");
 render();
@@ -803,14 +826,19 @@ render();
 // تطوير شارع
 function upgradeTile(t){
 const p=players[0];
+
 if(!rolled||current!==0||!t||t.owner!==0||t.level>=MAX_LEVEL)return;
+
 const cost=upgradeCost(t);
+
 if(p.cash<cost){
 setStatus("رصيدك لا يكفي للتطوير.");
 return;
 }
+
 p.cash-=cost;
 t.level++;
+
 log("طورت "+t.name+" إلى "+stages[t.level]+" مقابل "+cost+" جنيه.");
 setStatus("تم التطوير! الإيجار الجديد "+rent(t)+" جنيه.");
 render();
@@ -818,32 +846,43 @@ render();
 
 function upgrade(){
 if(!rolled||current!==0)return;
+
 const owned=tiles.filter(t=>t.type==="prop"&&t.owner===0&&t.level<MAX_LEVEL);
+
 if(!owned.length){
 setStatus("لا يوجد شارع يمكنك تطويره.");
 return;
 }
+
 const choices=owned.map(t=>[
 t.name+" • "+stages[t.level]+" • تكلفة "+upgradeCost(t)+" جنيه",
 ()=>upgradeTile(t)
 ]);
+
 choices.push(["إلغاء",()=>{}]);
+
 modal("اختر الشارع للتطوير","كل تطوير يغيّر شكل الشارع ويزيد الإيجار.",choices);
 }
 
 // الانتقال للاعب التالي
 function next(){
 if(gameOver)return;
+
 const alive=players.filter(p=>p.alive);
+
 if(alive.length<=1){
 gameOver=true;
+
 if(alive.length===1){
-modal("🏆 انتهت اللعبة","الفائز هو "+alive[0].name,[["حسناً",()=>{}]]);
+modal("🏆 انتهت اللعبة","الفائز هو "+alive[0].name, [["حسناً",()=>{}]]);
 }
+
 render();
 return;
 }
+
 let attempts=0;
+
 do{
 current=(current+1)%players.length;
 attempts++;
@@ -851,8 +890,10 @@ attempts++;
 
 rolled=false;
 landed=null;
+
 setStatus("دور "+players[current].name);
 render();
+
 if(current!==0&&players[current].alive){
 setTimeout(aiTurn,700);
 }
@@ -861,16 +902,20 @@ setTimeout(aiTurn,700);
 // الذكاء الاصطناعي
 function aiTurn(){
 if(gameOver)return;
+
 const p=players[current];
+
 if(!p||!p.alive){
 next();
 return;
 }
+
 rollAI(p);
 }
 
 async function rollAI(p){
 if(gameOver||!p.alive)return;
+
 if(p.jailed){
 p.jailed=0;
 rolled=true;
@@ -878,17 +923,38 @@ log(p.name+" خرج من السجن بعد تفويت دوره.");
 setTimeout(next,700);
 return;
 }
+
 rolled=true;
+
 const a=1+Math.floor(Math.random()*6);
 const b=1+Math.floor(Math.random()*6);
+
 await showDice(a,b);
+
+if(gameOver||!p.alive)return;
+
 log(p.name+" رمى النرد: "+a+" + "+b+" = "+(a+b));
+
 await animateMove(p,a+b);
-if(!p.alive||gameOver)return;
+
+if(!p.alive){
+if(!gameOver)next();
+return;
+}
+
+if(gameOver)return;
+
 await resolve(p);
-if(!p.alive||gameOver)return;
+
+if(!p.alive){
+if(!gameOver)next();
+return;
+}
+
+if(gameOver)return;
 
 const t=tiles[p.pos];
+
 if(t&&t.type==="prop"){
 if(t.owner===null&&p.cash>=t.price+100){
 p.cash-=t.price;
@@ -902,18 +968,23 @@ t.level++;
 log(p.name+" طوّر "+t.name+" إلى "+stages[t.level]+".");
 }
 }
+
 render();
+
 if(!gameOver)setTimeout(next,1000);
 }
 
 // رمية اللاعب
 async function roll(){
 if(rolled||gameOver||busy)return;
+
 const p=players[current];
+
 if(!p.alive){
 next();
 return;
 }
+
 if(p.jailed){
 p.jailed=0;
 rolled=true;
@@ -922,23 +993,38 @@ log(p.name+" خرج من السجن.");
 render();
 return;
 }
+
 rolled=true;
 busy=true;
 render();
+
 const a=1+Math.floor(Math.random()*6);
 const b=1+Math.floor(Math.random()*6);
+
 await showDice(a,b);
+
 log(p.name+" رمى النرد: "+a+" + "+b+" = "+(a+b));
+
 await animateMove(p,a+b);
-if(p.alive&&!gameOver)await resolve(p);
+
+if(p.alive&&!gameOver){
+await resolve(p);
+}
+
 busy=false;
 render();
+
+// إذا أفلس اللاعب، ينتقل الدور تلقائياً
+if(!p.alive&&!gameOver){
+next();
+}
 }
 
 // الأزرار
 rollBtn.onclick=roll;
 buyBtn.onclick=buy;
 upgradeBtn.onclick=upgrade;
+
 endBtn.onclick=()=>{
 if(!rolled||current!==0||busy||gameOver)return;
 next();
