@@ -336,7 +336,16 @@ const raw=[
 
 const symbols={start:"🏁",chance:"🎴",tax:"💰",jail:"🚔",visit:"👮",rest:"🌴",bonus:"🏆",goto:"🚨"};
 const tiles=raw.map((x,id)=>({id,name:x[0],price:x[1],type:x[2],color:x[3]||"#d9bd82",owner:null,level:0}));
-const players=names.map((name,i)=>({name,color:colors[i],cash:1500,pos:0,laps:0,jailed:0,alive:true}));
+const players=names.map((name,i)=>({
+name,
+color:colors[i],
+cash:1500,
+debt:0,
+pos:0,
+laps:0,
+jailed:0,
+alive:true
+}));
 const MAX_LEVEL=6;
 const stages=["","مثلث","دائرة","مربع","مسدس","نجمة","معيّن"];
 let current=0,rolled=false,landed=null,gameOver=false,busy=false;
@@ -420,7 +429,8 @@ players.forEach((p,i)=>{
 const row=document.createElement("div");
 row.className="player"+(i===current?" active":"")+(p.alive?"":" eliminated");
 row.innerHTML='<span>'+["🚗","🚙","🏎️","🚕"][i]+'</span>'+
-'<span>'+p.name+(p.jailed?" 🔒":"")+(p.alive?"":" (مفلس)")+'</span>'+
+'<span>'+p.name+(p.jailed?" 🔒":"")+(p.alive?"":" (مفلس)")+
+'<small style="display:block;color:#ffcf22;font-size:10px">دين البنك: '+p.debt+' ج</small></span>'+
 '<span class="cash">'+p.cash+' ج</span>';
 playersEl.appendChild(row);
 });
@@ -439,7 +449,7 @@ players.forEach(p=>{
 if(p.alive&&p.pos===t.id){
 const token=document.createElement("span");
 token.className="token";
-token.textContent=["🚗","🚙","🏎️","🚕"][players.indexOf(p)];
+  token.textContent=["🚗","🚙","🏎️","🚕"][players.indexOf(p)];
 token.title=p.name;
 tokens.appendChild(token);
 }
@@ -473,32 +483,58 @@ $("turnText").textContent=gameOver?"انتهت اللعبة":"الدور: "+play
 rollBtn.disabled=rolled||gameOver||current!==0||busy||!players[0].alive;
 rollBtn.textContent=current!==0?"انتظر دورك":rolled?"تم رمي النرد ✓":"ارمِ النرد 🎲";
 buyBtn.disabled=!rolled||current!==0||!landed||landed.type!=="prop"||landed.owner!==null||players[0].cash<landed.price||busy;
-  upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==="prop"&&t.owner===0&&t.level<MAX_LEVEL&&players[0].cash>=upgradeCost(t))||busy;
+upgradeBtn.disabled=!rolled||current!==0||!tiles.some(t=>t.type==="prop"&&t.owner===0&&t.level<MAX_LEVEL&&players[0].cash>=upgradeCost(t))||busy;
 endBtn.disabled=!rolled||current!==0||gameOver||busy;
 }
 </script>
 <script>
 "use strict";
 
-// تحريك اللاعب ومكافأة البداية لأول 15 دورة
+// تحريك اللاعب وحساب تمويل البنك وأقساط السداد
 async function animateMove(p,steps){
 for(let i=0;i<steps;i++){
 if(!p.alive||gameOver)return;
+
 p.pos=(p.pos+1)%tiles.length;
+
 if(p.pos===0){
 p.laps++;
+
 if(p.laps<=15){
 p.cash+=200;
-log(p.name+" مرّ على البداية وحصل على 200 جنيه ("+p.laps+"/15)");
-}else if(p.laps===16){
-log(p.name+" أكمل 15 دورة؛ توقفت مكافأة البداية.");
+p.debt+=200;
+log(p.name+" حصل على تمويل 200 جنيه. إجمالي دينه: "+p.debt+" جنيه. ("+p.laps+"/15)");
+
+}else{
+if(p.laps===16){
+log(p.name+" انتهت فترة التمويل وبدأ سداد ديون البنك.");
 }
-}
+
+if(p.debt>0){
+const installment=Math.min(200,p.debt);
+const paid=await chargePlayer(p,installment,"قسط سداد دين البنك");
+
+if(!paid||!p.alive){
 render();
+return;
+}
+
+p.debt-=installment;
+log(p.name+" سدد قسطاً قدره "+installment+" جنيه. المتبقي من دينه: "+p.debt+" جنيه.");
+}
+}
+}
+
+render();
+
 const tile=$("tile"+p.pos);
 if(tile){
-tile.animate([{transform:"scale(1)"},{transform:"scale(1.13)"},{transform:"scale(1)"}],{duration:200});
+tile.animate(
+[{transform:"scale(1)"},{transform:"scale(1.13)"},{transform:"scale(1)"}],
+{duration:200}
+);
 }
+
 await new Promise(resolve=>setTimeout(resolve,220));
 }
 }
